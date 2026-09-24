@@ -70,8 +70,11 @@ export function useSupabaseData(table, initialData = []) {
     try {
       // Detectar qué cambió (añadido, editado, eliminado)
       await syncToSupabase(currentData, newData, table)
+      // Recargar datos desde Supabase después de sincronizar
+      setTimeout(() => loadData(), 500)
     } catch (error) {
       console.error(`Error updating ${table}:`, error)
+      alert(`Error al guardar: ${error.message || 'Error desconocido'}`)
       // Revertir si falla
       setData(currentData)
     }
@@ -150,8 +153,13 @@ function mapAppToSupabase(item, table) {
 
 // Sincronizar cambios con Supabase
 async function syncToSupabase(oldData, newData, table) {
-  // Detectar nuevos elementos
-  const added = newData.filter(item => !oldData.find(old => old.id === item.id))
+  // Detectar nuevos elementos (IDs grandes tipo timestamp son nuevos)
+  const added = newData.filter(item => {
+    // Si el ID es muy grande (timestamp), es nuevo y no está en Supabase
+    const isTemporaryId = item.id > 1000000000000
+    const notInOld = !oldData.find(old => old.id === item.id)
+    return isTemporaryId || notInOld
+  })
   
   // Detectar elementos eliminados
   const removed = oldData.filter(item => !newData.find(newer => newer.id === item.id))
@@ -159,21 +167,34 @@ async function syncToSupabase(oldData, newData, table) {
   // Detectar elementos modificados
   const modified = newData.filter(item => {
     const oldItem = oldData.find(old => old.id === item.id)
-    return oldItem && JSON.stringify(oldItem) !== JSON.stringify(item)
+    if (!oldItem || item.id > 1000000000000) return false // Skip nuevos
+    return JSON.stringify(oldItem) !== JSON.stringify(item)
   })
 
   // Insertar nuevos
   if (added.length > 0) {
     const toInsert = added.map(item => mapAppToSupabase(item, table))
-    const { error } = await supabase.from(table).insert(toInsert)
-    if (error) throw error
+    const { data: insertedData, error } = await supabase
+      .from(table)
+      .insert(toInsert)
+      .select()
+    
+    if (error) {
+      console.error('Error inserting:', error)
+      throw error
+    }
   }
 
   // Eliminar
   if (removed.length > 0) {
-    const ids = removed.map(item => item.id)
-    const { error } = await supabase.from(table).delete().in('id', ids)
-    if (error) throw error
+    const ids = removed.map(item => item.id).filter(id => id < 1000000000000) // Solo IDs reales
+    if (ids.length > 0) {
+      const { error } = await supabase.from(table).delete().in('id', ids)
+      if (error) {
+        console.error('Error deleting:', error)
+        throw error
+      }
+    }
   }
 
   // Actualizar modificados
@@ -186,6 +207,9 @@ async function syncToSupabase(oldData, newData, table) {
       .update(toUpdate)
       .eq('id', item.id)
     
-    if (error) throw error
+    if (error) {
+      console.error('Error updating:', error)
+      throw error
+    }
   }
 }
