@@ -29,6 +29,22 @@ const OPCIONES_VENTA = [
     detalles: 'Incluye: Guisado a elegir, Frijoles, Agua y Tortillas'
   },
   {
+    id: 'guisado_topper',
+    nombre: 'Solo Guisado (sus toppers)',
+    precio: 65,
+    icono: '🥘',
+    badge: 'Sus toppers',
+    detalles: 'Incluye: Guisado a elegir, Frijoles, Agua y Tortillas — el cliente trae sus propios recipientes'
+  },
+  {
+    id: 'sin_arroz_sopa',
+    nombre: 'Comida sin Arroz o Sopa',
+    precio: 80,
+    icono: '🍛',
+    badge: '-$5 sin sopa',
+    detalles: 'Incluye: Guisado a elegir, Frijoles, Tortillas, Agua y Salsa (sin arroz ni sopa)'
+  },
+  {
     id: 'porcion',
     nombre: 'Porción Individual',
     precio: 15,
@@ -64,7 +80,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
     setError('')
 
     // Validar guisado si la opción lo requiere
-    if (['completa', 'llevar', 'guisado'].includes(tipoSeleccionado)) {
+    if (['completa', 'llevar', 'guisado', 'guisado_topper', 'sin_arroz_sopa'].includes(tipoSeleccionado)) {
       if (!guisadoId) {
         setError('Por favor selecciona el guisado antes de agregarlo a la cuenta')
         return
@@ -107,6 +123,20 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
       detalleNombre = `Solo guisado: ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
+    } else if (tipoSeleccionado === 'guisado_topper') {
+      guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
+      descuentosItem.push({ id: guisadoObj.id, cantidad })
+      if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
+      if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
+
+      detalleNombre = `Solo guisado (sus toppers): ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
+    } else if (tipoSeleccionado === 'sin_arroz_sopa') {
+      guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
+      descuentosItem.push({ id: guisadoObj.id, cantidad })
+      if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
+      if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
+
+      detalleNombre = `Comida sin arroz/sopa: ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
     } else if (tipoSeleccionado === 'porcion') {
       let itemPorcion = null
       if (porcionTipo === 'arroz') {
@@ -260,7 +290,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
           )}
 
           {/* Selección de Guisado */}
-          {['completa', 'llevar', 'guisado'].includes(tipoSeleccionado) && (
+          {['completa', 'llevar', 'guisado', 'guisado_topper', 'sin_arroz_sopa'].includes(tipoSeleccionado) && (
             <div className="form-group">
               <label className="form-label">
                 🍛 Selecciona el Guisado del día *
@@ -342,7 +372,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
           )}
 
           {/* Checkbox Huevo Extra (solo para comidas con guisado) */}
-          {['completa', 'llevar', 'guisado'].includes(tipoSeleccionado) && (
+          {['completa', 'llevar', 'guisado', 'guisado_topper', 'sin_arroz_sopa'].includes(tipoSeleccionado) && (
             <div className="pos-extra-options">
               <label className="pos-checkbox-label">
                 <input
