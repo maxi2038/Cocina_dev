@@ -1,0 +1,191 @@
+import { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+
+/**
+ * Hook para manejar datos con Supabase
+ * @param {string} table - Nombre de la tabla en Supabase
+ * @param {Array} initialData - Datos iniciales si no hay en Supabase
+ * @returns {[Array, Function]} - [data, setData]
+ */
+export function useSupabaseData(table, initialData = []) {
+  const [data, setData] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  // Cargar datos iniciales
+  useEffect(() => {
+    loadData()
+  }, [table])
+
+  const loadData = async () => {
+    try {
+      const { data: supabaseData, error } = await supabase
+        .from(table)
+        .select('*')
+        .order('created_at', { ascending: false })
+
+      if (error) throw error
+
+      // Si no hay datos en Supabase y hay datos iniciales, insertarlos
+      if (supabaseData.length === 0 && initialData.length > 0) {
+        await seedInitialData()
+      } else {
+        // Mapear los datos de Supabase al formato de la app
+        const mappedData = mapSupabaseToApp(supabaseData, table)
+        setData(mappedData)
+      }
+    } catch (error) {
+      console.error(`Error loading ${table}:`, error)
+      // Si falla, usar datos del localStorage como fallback
+      const localData = localStorage.getItem(`cocina_${table}`)
+      if (localData) {
+        setData(JSON.parse(localData))
+      } else {
+        setData(initialData)
+      }
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const seedInitialData = async () => {
+    try {
+      const dataToInsert = initialData.map(item => mapAppToSupabase(item, table))
+      const { error } = await supabase.from(table).insert(dataToInsert)
+      if (error) throw error
+      await loadData()
+    } catch (error) {
+      console.error(`Error seeding ${table}:`, error)
+      setData(initialData)
+    }
+  }
+
+  // Función para actualizar datos
+  const updateData = async (newDataFn) => {
+    const currentData = [...data]
+    const newData = typeof newDataFn === 'function' ? newDataFn(currentData) : newDataFn
+    
+    // Actualizar estado local inmediatamente para mejor UX
+    setData(newData)
+
+    try {
+      // Detectar qué cambió (añadido, editado, eliminado)
+      await syncToSupabase(currentData, newData, table)
+    } catch (error) {
+      console.error(`Error updating ${table}:`, error)
+      // Revertir si falla
+      setData(currentData)
+    }
+  }
+
+  return [data, updateData, loading]
+}
+
+// Mapear datos de Supabase al formato de la app
+function mapSupabaseToApp(data, table) {
+  if (table === 'platillos') {
+    return data.map(item => ({
+      id: item.id,
+      nombre: item.nombre,
+      precio: Number(item.precio),
+      categoria: item.categoria,
+      esPermanente: item.es_permanente,
+      cantidadDisponible: item.cantidad_disponible,
+      disponibleHoy: item.disponible_hoy
+    }))
+  }
+  
+  if (table === 'inventario') {
+    return data.map(item => ({
+      id: item.id,
+      nombre: item.nombre,
+      categoria: item.categoria,
+      cantidad: Number(item.cantidad),
+      unidad: item.unidad,
+      stockMinimo: Number(item.stock_minimo),
+      precioUnitario: Number(item.precio_unitario)
+    }))
+  }
+
+  // Para movimientos e inversiones, el formato es casi igual
+  return data.map(item => ({
+    id: item.id,
+    ...item,
+    monto: Number(item.monto)
+  }))
+}
+
+// Mapear datos de la app al formato de Supabase
+function mapAppToSupabase(item, table) {
+  if (table === 'platillos') {
+    return {
+      nombre: item.nombre,
+      precio: item.precio,
+      categoria: item.categoria,
+      es_permanente: item.esPermanente,
+      cantidad_disponible: item.cantidadDisponible,
+      disponible_hoy: item.disponibleHoy
+    }
+  }
+  
+  if (table === 'inventario') {
+    return {
+      nombre: item.nombre,
+      categoria: item.categoria,
+      cantidad: item.cantidad,
+      unidad: item.unidad,
+      stock_minimo: item.stockMinimo,
+      precio_unitario: item.precioUnitario
+    }
+  }
+
+  // Para movimientos e inversiones
+  return {
+    tipo: item.tipo,
+    concepto: item.concepto,
+    categoria: item.categoria,
+    fecha: item.fecha,
+    monto: item.monto
+  }
+}
+
+// Sincronizar cambios con Supabase
+async function syncToSupabase(oldData, newData, table) {
+  // Detectar nuevos elementos
+  const added = newData.filter(item => !oldData.find(old => old.id === item.id))
+  
+  // Detectar elementos eliminados
+  const removed = oldData.filter(item => !newData.find(newer => newer.id === item.id))
+  
+  // Detectar elementos modificados
+  const modified = newData.filter(item => {
+    const oldItem = oldData.find(old => old.id === item.id)
+    return oldItem && JSON.stringify(oldItem) !== JSON.stringify(item)
+  })
+
+  // Insertar nuevos
+  if (added.length > 0) {
+    const toInsert = added.map(item => mapAppToSupabase(item, table))
+    const { error } = await supabase.from(table).insert(toInsert)
+    if (error) throw error
+  }
+
+  // Eliminar
+  if (removed.length > 0) {
+    const ids = removed.map(item => item.id)
+    const { error } = await supabase.from(table).delete().in('id', ids)
+    if (error) throw error
+  }
+
+  // Actualizar modificados
+  for (const item of modified) {
+    const toUpdate = mapAppToSupabase(item, table)
+    toUpdate.updated_at = new Date().toISOString()
+    
+    const { error } = await supabase
+      .from(table)
+      .update(toUpdate)
+      .eq('id', item.id)
+    
+    if (error) throw error
+  }
+}

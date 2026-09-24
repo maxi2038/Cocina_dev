@@ -1,60 +1,27 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import Layout from './components/layout/Layout'
 import Resumen from './modules/resumen/Resumen'
 import EntradasSalidas from './modules/entradas-salidas/EntradasSalidas'
 import ComidasDelDia from './modules/comidas-del-dia/ComidasDelDia'
 import Inventario from './modules/inventario/Inventario'
-
 import Inversion from './modules/inversion/Inversion'
+import { useSupabaseData } from './hooks/useSupabaseData'
 
 import {
   movimientosIniciales,
   platillosIniciales,
   inventarioInicial,
-
   inversionesIniciales
 } from './data/mockData'
 
 function App() {
   const [activeModule, setActiveModule] = useState('resumen')
 
-  // Estado con persistencia local
-  const [movimientos, setMovimientos] = useState(() => {
-    const guardados = localStorage.getItem('cocina_movimientos')
-    return guardados ? JSON.parse(guardados) : movimientosIniciales
-  })
-
-  const [platillos, setPlatillos] = useState(() => {
-    const guardados = localStorage.getItem('cocina_platillos')
-    return guardados ? JSON.parse(guardados) : platillosIniciales
-  })
-
-  const [inventario, setInventario] = useState(() => {
-    const guardados = localStorage.getItem('cocina_inventario')
-    return guardados ? JSON.parse(guardados) : inventarioInicial
-  })
-
-  const [inversiones, setInversiones] = useState(() => {
-    const guardados = localStorage.getItem('cocina_inversiones')
-    return guardados ? JSON.parse(guardados) : inversionesIniciales
-  })
-
-  // Guardar cambios automáticamente
-  useEffect(() => {
-    localStorage.setItem('cocina_movimientos', JSON.stringify(movimientos))
-  }, [movimientos])
-
-  useEffect(() => {
-    localStorage.setItem('cocina_platillos', JSON.stringify(platillos))
-  }, [platillos])
-
-  useEffect(() => {
-    localStorage.setItem('cocina_inventario', JSON.stringify(inventario))
-  }, [inventario])
-
-  useEffect(() => {
-    localStorage.setItem('cocina_inversiones', JSON.stringify(inversiones))
-  }, [inversiones])
+  // Estado con Supabase (sincronización automática)
+  const [movimientos, setMovimientos] = useSupabaseData('movimientos', movimientosIniciales)
+  const [platillos, setPlatillos] = useSupabaseData('platillos', platillosIniciales)
+  const [inventario, setInventario] = useSupabaseData('inventario', inventarioInicial)
+  const [inversiones, setInversiones] = useSupabaseData('inversiones', inversionesIniciales)
 
   const handleVenta = (nuevoMovimiento) => {
     setMovimientos((prev) => [
