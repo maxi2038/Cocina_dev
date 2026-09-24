@@ -1,0 +1,7 @@
+/* App global resets — los estilos de Vite por default se limpian aquí */
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}

@@ -1,0 +1,179 @@
+import { useState } from 'react'
+import { formatCurrency, formatDate } from '../../data/mockData'
+import MovimientoModal from './MovimientoModal'
+import './EntradasSalidas.css'
+
+const FILTROS = [
+  { id: 'todos',   label: 'Todos' },
+  { id: 'entrada', label: 'Entradas' },
+  { id: 'salida',  label: 'Salidas' },
+]
+
+function EntradasSalidas({ movimientos, setMovimientos }) {
+  const [filtro, setFiltro]       = useState('todos')
+  const [modalOpen, setModalOpen] = useState(false)
+  const [busqueda, setBusqueda]   = useState('')
+
+  const totalEntradas = movimientos.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.monto, 0)
+  const totalSalidas  = movimientos.filter(m => m.tipo === 'salida').reduce((s, m) => s + m.monto, 0)
+
+  const movimientosFiltrados = movimientos.filter(m => {
+    const pasaFiltro = filtro === 'todos' || m.tipo === filtro
+    const pasaBusqueda = !busqueda ||
+      m.concepto.toLowerCase().includes(busqueda.toLowerCase()) ||
+      m.categoria.toLowerCase().includes(busqueda.toLowerCase())
+    return pasaFiltro && pasaBusqueda
+  })
+
+  const handleAgregar = (datos) => {
+    setMovimientos(prev => [{
+      ...datos,
+      id: Date.now(),
+      monto: parseFloat(datos.monto),
+    }, ...prev])
+    setModalOpen(false)
+  }
+
+  const handleEliminar = (id) => {
+    setMovimientos(prev => prev.filter(m => m.id !== id))
+  }
+
+  return (
+    <div className="es">
+      {/* Header */}
+      <div className="module-header">
+        <div>
+          <h1 className="module-title">Entradas y salidas</h1>
+          <p className="module-subtitle">Registra y consulta todos los movimientos de dinero.</p>
+        </div>
+        <button
+          id="registrar-movimiento-btn"
+          className="btn btn--primary"
+          onClick={() => setModalOpen(true)}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Registrar movimiento
+        </button>
+      </div>
+
+      {/* Totales */}
+      <div className="es-totals">
+        <div className="es-total-card es-total-card--entrada">
+          <div className="es-total-card__label">Total entradas</div>
+          <div className="es-total-card__value text-success">{formatCurrency(totalEntradas)}</div>
+        </div>
+        <div className="es-total-card es-total-card--salida">
+          <div className="es-total-card__label">Total salidas</div>
+          <div className="es-total-card__value text-danger">{formatCurrency(totalSalidas)}</div>
+        </div>
+        <div className="es-total-card es-total-card--balance">
+          <div className="es-total-card__label">Balance neto</div>
+          <div className={`es-total-card__value ${(totalEntradas - totalSalidas) >= 0 ? 'text-success' : 'text-danger'}`}>
+            {formatCurrency(totalEntradas - totalSalidas)}
+          </div>
+        </div>
+      </div>
+
+      {/* Filtros y búsqueda */}
+      <div className="es-controls">
+        <div className="es-tabs" role="tablist" aria-label="Filtrar movimientos">
+          {FILTROS.map(f => (
+            <button
+              key={f.id}
+              id={`filtro-${f.id}`}
+              role="tab"
+              className={`es-tab ${filtro === f.id ? 'es-tab--active' : ''}`}
+              onClick={() => setFiltro(f.id)}
+              aria-selected={filtro === f.id}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+        <div className="es-search">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="es-search__icon">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            id="busqueda-movimientos"
+            className="es-search__input"
+            type="search"
+            placeholder="Buscar concepto o categoría…"
+            value={busqueda}
+            onChange={e => setBusqueda(e.target.value)}
+          />
+        </div>
+      </div>
+
+      {/* Tabla */}
+      <div className="es-table-wrap card">
+        {movimientosFiltrados.length === 0 ? (
+          <div className="empty-state">
+            <div className="empty-state__icon">📋</div>
+            <div className="empty-state__text">No hay movimientos que coincidan</div>
+          </div>
+        ) : (
+          <table className="es-table" role="grid">
+            <thead>
+              <tr>
+                <th>Concepto</th>
+                <th>Categoría</th>
+                <th>Fecha</th>
+                <th className="text-right">Monto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {movimientosFiltrados.map(m => (
+                <tr key={m.id} className="es-row">
+                  <td>
+                    <div className="es-concepto">
+                      <span className={`badge badge--${m.tipo}`}>
+                        {m.tipo === 'entrada' ? 'Entrada' : 'Salida'}
+                      </span>
+                      <span className="font-medium">{m.concepto}</span>
+                    </div>
+                  </td>
+                  <td className="text-muted es-cell-sm">{m.categoria}</td>
+                  <td className="text-muted es-cell-sm">{formatDate(m.fecha)}</td>
+                  <td className={`text-right font-medium ${m.tipo === 'entrada' ? 'text-success' : 'text-danger'}`}>
+                    {m.tipo === 'entrada' ? '+' : '-'}{formatCurrency(m.monto)}
+                  </td>
+                  <td className="es-cell-action">
+                    <button
+                      className="es-delete-btn"
+                      onClick={() => handleEliminar(m.id)}
+                      title="Eliminar movimiento"
+                      aria-label={`Eliminar ${m.concepto}`}
+                    >
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                        <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                      </svg>
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="es-count text-muted">
+        {movimientosFiltrados.length} movimiento{movimientosFiltrados.length !== 1 ? 's' : ''}
+      </div>
+
+      {modalOpen && (
+        <MovimientoModal
+          onClose={() => setModalOpen(false)}
+          onGuardar={handleAgregar}
+        />
+      )}
+    </div>
+  )
+}
+
+export default EntradasSalidas

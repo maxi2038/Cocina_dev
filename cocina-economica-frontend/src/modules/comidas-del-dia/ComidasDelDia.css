@@ -1,0 +1,306 @@
+/* ─── HEADER ACTIONS & POS BUTTON ─── */
+.comidas-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-pos-action {
+  background: linear-gradient(135deg, #10B981 0%, #059669 100%) !important;
+  color: white !important;
+  font-weight: 700 !important;
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35) !important;
+  border: none !important;
+  padding: 9px 18px !important;
+}
+
+.btn-pos-action:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45) !important;
+}
+
+/* ─── SUCCESS BANNER ─── */
+.comidas-success-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: #ECFDF5;
+  border: 1.5px solid #A7F3D0;
+  border-radius: var(--r-md);
+  margin-bottom: 20px;
+  animation: slideUp 0.3s ease-out;
+}
+
+.comidas-success-banner .success-icon {
+  font-size: 20px;
+}
+
+.comidas-success-banner .success-text {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #065F46;
+}
+
+.comidas-success-banner .success-close {
+  font-size: 18px;
+  color: #059669;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/* ─── CONTROLES ─── */
+.comidas-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 250px;
+  max-width: 400px;
+}
+
+.search-box svg {
+  position: absolute;
+  left: 12px;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+.search-input {
+  width: 100%;
+  padding: 8px 36px 8px 36px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.search-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-clear {
+  position: absolute;
+  right: 8px;
+  width: 24px;
+  height: 24px;
+  border: none;
+  background: #e2e8f0;
+  border-radius: 50%;
+  color: #64748b;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.search-clear:hover {
+  background: #cbd5e1;
+  color: #334155;
+}
+
+
+/* ─── CATEGORÍA ─── */
+.comidas-categoria {
+  margin-bottom: 28px;
+}
+
+.comidas-categoria__header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.comidas-categoria__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.comidas-categoria__nombre {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.comidas-categoria__count {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: var(--text-light);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-full);
+  padding: 1px 8px;
+}
+
+/* ─── GRID ─── */
+.comidas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+/* ─── PLATILLO CARD ─── */
+.platillo-card {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--t), opacity var(--t);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.platillo-card:hover {
+  box-shadow: var(--shadow-md);
+}
+
+.platillo-card--off {
+  opacity: 0.5;
+}
+
+.platillo-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.platillo-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.platillo-card__nombre {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.platillo-badge-perm {
+  font-size: 10.5px;
+  padding: 1px 7px;
+}
+
+.platillo-card__actions {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.platillo-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.platillo-card__precio {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+}
+
+.platillo-card__qty {
+  font-size: 12.5px;
+}
+
+/* ─── TOGGLE ─── */
+.platillo-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: var(--r-md);
+  border: 1.5px solid var(--border);
+  background: none;
+  cursor: pointer;
+  transition: all var(--t);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.platillo-toggle--on {
+  border-color: var(--success-border);
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.platillo-toggle--off {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.platillo-toggle:hover {
+  opacity: 0.85;
+}
+
+.platillo-toggle__thumb {
+  width: 28px;
+  height: 16px;
+  border-radius: var(--r-full);
+  background: var(--border);
+  position: relative;
+  transition: background var(--t);
+  flex-shrink: 0;
+}
+
+.platillo-toggle__thumb::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  top: 2px;
+  left: 2px;
+  transition: transform var(--t);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.platillo-toggle--on .platillo-toggle__thumb {
+  background: var(--success);
+}
+
+.platillo-toggle--on .platillo-toggle__thumb::after {
+  transform: translateX(12px);
+}
+
+.platillo-toggle__label {
+  flex: 1;
+  text-align: left;
+}
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 640px) {
+  .comidas-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}
+
+@media (max-width: 420px) {
+  .comidas-grid { grid-template-columns: 1fr; }
+}

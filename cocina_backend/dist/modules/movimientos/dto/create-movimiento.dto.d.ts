@@ -1,0 +1,9 @@
+import { TipoMovimiento } from '../entities/movimiento.entity';
+export declare class CreateMovimientoDto {
+    tipo: TipoMovimiento;
+    concepto: string;
+    categoria: string;
+    monto: number;
+    fecha?: string;
+    notas?: string;
+}
