@@ -47,6 +47,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
   const [guisadoId, setGuisadoId] = useState('')
   const [porcionTipo, setPorcionTipo] = useState('arroz')
   const [cantidad, setCantidad] = useState(1)
+  const [conHuevoExtra, setConHuevoExtra] = useState(false)
   const [error, setError] = useState('')
 
   // Componentes del día
@@ -86,6 +87,9 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
     let guisadoObj = null
     let porcionNombre = ''
     const descuentosItem = []
+    
+    // Calcular precio con huevo extra si aplica
+    const precioConHuevo = conHuevoExtra ? opcionActual.precio + 10 : opcionActual.precio
 
     if (tipoSeleccionado === 'completa' || tipoSeleccionado === 'llevar') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
@@ -95,14 +99,14 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `${opcionActual.nombre}: ${guisadoObj.nombre}${sopaDelDia ? ` (+ ${sopaDelDia.nombre})` : ''}`
+      detalleNombre = `${opcionActual.nombre}: ${guisadoObj.nombre}${sopaDelDia ? ` (+ ${sopaDelDia.nombre})` : ''}${conHuevoExtra ? ' + Huevo extra' : ''}`
     } else if (tipoSeleccionado === 'guisado') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
       descuentosItem.push({ id: guisadoObj.id, cantidad })
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `Solo guisado: ${guisadoObj.nombre}`
+      detalleNombre = `Solo guisado: ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
     } else if (tipoSeleccionado === 'porcion') {
       let itemPorcion = null
       if (porcionTipo === 'arroz') {
@@ -128,15 +132,17 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       nombreOpcion: opcionActual.nombre,
       detalle: detalleNombre,
       icono: opcionActual.icono,
-      precioUnitario: opcionActual.precio,
+      precioUnitario: precioConHuevo,
       cantidad,
-      subtotal: opcionActual.precio * cantidad,
+      subtotal: precioConHuevo * cantidad,
+      conHuevoExtra: conHuevoExtra,
       guisado: guisadoObj,
       descuentos: descuentosItem,
     }
 
     setCarrito(prev => [...prev, nuevoItem])
     setCantidad(1) // Reset cantidad a 1 para el siguiente
+    setConHuevoExtra(false) // Reset huevo extra
   }
 
   // Eliminar un ítem del carrito
@@ -335,6 +341,22 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
             </div>
           )}
 
+          {/* Checkbox Huevo Extra (solo para comidas con guisado) */}
+          {['completa', 'llevar', 'guisado'].includes(tipoSeleccionado) && (
+            <div className="pos-extra-options">
+              <label className="pos-checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={conHuevoExtra}
+                  onChange={(e) => setConHuevoExtra(e.target.checked)}
+                />
+                <span className="pos-checkbox-text">
+                  🥚 <strong>Huevo extra</strong> <span className="text-success">(+$10)</span>
+                </span>
+              </label>
+            </div>
+          )}
+
           {/* Control de cantidad para agregar */}
           <div className="pos-add-row">
             <div className="pos-qty-control">
@@ -363,7 +385,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
               className="btn btn-secondary btn-add-cart"
               onClick={handleAgregarAlCarrito}
             >
-              ➕ Agregar a la Cuenta ({formatCurrency(opcionActual.precio * cantidad)})
+              ➕ Agregar a la Cuenta ({formatCurrency((conHuevoExtra ? opcionActual.precio + 10 : opcionActual.precio) * cantidad)})
             </button>
           </div>
         </div>

@@ -452,3 +452,40 @@
     justify-content: space-between;
   }
 }
+
+
+/* ─── HUEVO EXTRA CHECKBOX ─── */
+.pos-extra-options {
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border);
+  border-radius: var(--r-md);
+  padding: 12px 14px;
+  margin: 8px 0;
+}
+
+.pos-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.pos-checkbox-label input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+  accent-color: var(--success);
+}
+
+.pos-checkbox-text {
+  font-size: 14px;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pos-checkbox-label:hover .pos-checkbox-text {
+  color: var(--primary);
+}
