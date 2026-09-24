@@ -7,21 +7,15 @@ import Inventario from './modules/inventario/Inventario'
 import Inversion from './modules/inversion/Inversion'
 import { useSupabaseData } from './hooks/useSupabaseData'
 
-import {
-  movimientosIniciales,
-  platillosIniciales,
-  inventarioInicial,
-  inversionesIniciales
-} from './data/mockData'
-
 function App() {
   const [activeModule, setActiveModule] = useState('resumen')
 
   // Estado con Supabase (sincronización automática)
-  const [movimientos, setMovimientos] = useSupabaseData('movimientos', movimientosIniciales)
-  const [platillos, setPlatillos] = useSupabaseData('platillos', platillosIniciales)
-  const [inventario, setInventario] = useSupabaseData('inventario', inventarioInicial)
-  const [inversiones, setInversiones] = useSupabaseData('inversiones', inversionesIniciales)
+  // Arrays vacíos = sistema limpio sin datos de ejemplo
+  const [movimientos, setMovimientos] = useSupabaseData('movimientos', [])
+  const [platillos, setPlatillos] = useSupabaseData('platillos', [])
+  const [inventario, setInventario] = useSupabaseData('inventario', [])
+  const [inversiones, setInversiones] = useSupabaseData('inversiones', [])
 
   const handleVenta = (nuevoMovimiento) => {
     setMovimientos((prev) => [

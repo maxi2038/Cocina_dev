@@ -25,14 +25,12 @@ export function useSupabaseData(table, initialData = []) {
 
       if (error) throw error
 
-      // Si no hay datos en Supabase y hay datos iniciales, insertarlos
-      if (supabaseData.length === 0 && initialData.length > 0) {
-        await seedInitialData()
-      } else {
-        // Mapear los datos de Supabase al formato de la app
-        const mappedData = mapSupabaseToApp(supabaseData, table)
-        setData(mappedData)
-      }
+      // Mapear los datos de Supabase al formato de la app
+      const mappedData = mapSupabaseToApp(supabaseData, table)
+      setData(mappedData)
+      
+      // NO cargar datos iniciales automáticamente
+      // Si necesitas datos de ejemplo, agrégalos manualmente desde la app
     } catch (error) {
       console.error(`Error loading ${table}:`, error)
       // Si falla, usar datos del localStorage como fallback
