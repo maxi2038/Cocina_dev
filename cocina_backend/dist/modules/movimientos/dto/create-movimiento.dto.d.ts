@@ -6,4 +6,6 @@ export declare class CreateMovimientoDto {
     monto: number;
     fecha?: string;
     notas?: string;
+    descripcion?: string;
+    hora?: string;
 }

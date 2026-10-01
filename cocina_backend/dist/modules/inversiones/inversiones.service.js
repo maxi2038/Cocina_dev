@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const inversion_entity_1 = require("./entities/inversion.entity");
+const date_helper_1 = require("../../config/date.helper");
 let InversionesService = class InversionesService {
     constructor(inversionRepo) {
         this.inversionRepo = inversionRepo;
@@ -36,7 +37,7 @@ let InversionesService = class InversionesService {
     async create(dto) {
         const nuevo = this.inversionRepo.create({
             ...dto,
-            fecha: dto.fecha || new Date().toISOString().split('T')[0],
+            fecha: dto.fecha || (0, date_helper_1.getTodayMX)(),
         });
         return this.inversionRepo.save(nuevo);
     }

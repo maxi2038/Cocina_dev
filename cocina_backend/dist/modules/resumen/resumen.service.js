@@ -18,13 +18,14 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const movimiento_entity_1 = require("../movimientos/entities/movimiento.entity");
 const platillo_entity_1 = require("../platillos/entities/platillo.entity");
+const date_helper_1 = require("../../config/date.helper");
 let ResumenService = class ResumenService {
     constructor(movRepo, platilloRepo) {
         this.movRepo = movRepo;
         this.platilloRepo = platilloRepo;
     }
     async getDashboardData() {
-        const hoy = new Date().toISOString().split('T')[0];
+        const hoy = (0, date_helper_1.getTodayMX)();
         const todosMovimientos = await this.movRepo.find({
             order: { fecha: 'DESC', id: 'DESC' },
         });

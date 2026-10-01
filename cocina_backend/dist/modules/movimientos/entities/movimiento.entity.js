@@ -52,6 +52,14 @@ __decorate([
     __metadata("design:type", String)
 ], Movimiento.prototype, "notas", void 0);
 __decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 120, nullable: true }),
+    __metadata("design:type", String)
+], Movimiento.prototype, "descripcion", void 0);
+__decorate([
+    (0, typeorm_1.Column)({ type: 'varchar', length: 8, nullable: true }),
+    __metadata("design:type", String)
+], Movimiento.prototype, "hora", void 0);
+__decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp', name: 'created_at' }),
     __metadata("design:type", Date)
 ], Movimiento.prototype, "createdAt", void 0);

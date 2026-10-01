@@ -4,11 +4,12 @@ import { CATEGORIAS_MOVIMIENTO, getTodayStr } from '../../data/mockData'
 
 function MovimientoModal({ onClose, onGuardar }) {
   const [form, setForm] = useState({
-    tipo:      'entrada',
-    concepto:  '',
-    categoria: '',
-    monto:     '',
-    fecha:     getTodayStr(),
+    tipo:        'entrada',
+    concepto:    '',
+    categoria:   '',
+    monto:       '',
+    fecha:       getTodayStr(),
+    descripcion: '',
   })
   const [error, setError] = useState('')
 
@@ -74,6 +75,22 @@ function MovimientoModal({ onClose, onGuardar }) {
             value={form.concepto}
             onChange={e => set('concepto', e.target.value)}
             autoFocus
+          />
+        </div>
+
+        {/* Descripción (opcional) */}
+        <div className="form-field">
+          <label className="form-label" htmlFor="mov-descripcion">
+            Descripción <span className="form-label-optional">(opcional)</span>
+          </label>
+          <input
+            id="mov-descripcion"
+            className="form-input"
+            type="text"
+            placeholder="ej. Mesa 3, cliente frecuente, efectivo..."
+            value={form.descripcion}
+            onChange={e => set('descripcion', e.target.value)}
+            maxLength={120}
           />
         </div>
 

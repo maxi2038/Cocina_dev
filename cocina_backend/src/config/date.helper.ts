@@ -7,3 +7,14 @@ export function getTodayMX(): string {
     timeZone: 'America/Mexico_City',
   });
 }
+
+/**
+ * Devuelve la hora actual en México como "HH:MM".
+ */
+export function getHoraMX(): string {
+  return new Date().toLocaleTimeString('en-GB', {
+    timeZone: 'America/Mexico_City',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}

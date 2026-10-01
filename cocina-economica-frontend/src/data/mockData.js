@@ -120,6 +120,16 @@ export const formatDate = (dateStr) => {
   return date.toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
+export const formatDateTime = (dateStr, horaStr) => {
+  const fechaFmt = formatDate(dateStr)
+  if (!horaStr) return fechaFmt
+  // horaStr viene como "HH:MM:SS" o "HH:MM"
+  const [h, m] = horaStr.split(':').map(Number)
+  const suffix = h >= 12 ? 'pm' : 'am'
+  const h12 = h % 12 || 12
+  return `${fechaFmt}, ${h12}:${String(m).padStart(2, '0')} ${suffix}`
+}
+
 export const getTodayStr = () => {
   // Usa la zona horaria de México (America/Mexico_City) para que la fecha
   // sea correcta aunque el servidor/navegador esté en otra zona horaria

@@ -17,6 +17,7 @@ const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const movimiento_entity_1 = require("./entities/movimiento.entity");
+const date_helper_1 = require("../../config/date.helper");
 let MovimientosService = class MovimientosService {
     constructor(movimientoRepo) {
         this.movimientoRepo = movimientoRepo;
@@ -41,7 +42,8 @@ let MovimientosService = class MovimientosService {
     async create(dto) {
         const nuevo = this.movimientoRepo.create({
             ...dto,
-            fecha: dto.fecha || new Date().toISOString().split('T')[0],
+            fecha: dto.fecha || (0, date_helper_1.getTodayMX)(),
+            hora: dto.hora || (0, date_helper_1.getHoraMX)(),
         });
         return this.movimientoRepo.save(nuevo);
     }

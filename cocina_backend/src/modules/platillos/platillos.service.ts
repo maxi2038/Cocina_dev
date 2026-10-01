@@ -6,7 +6,8 @@ import { Movimiento } from '../movimientos/entities/movimiento.entity';
 import { CreatePlatilloDto } from './dto/create-platillo.dto';
 import { UpdatePlatilloDto } from './dto/update-platillo.dto';
 import { RegistrarVentaDto } from './dto/registrar-venta.dto';
-import { getTodayMX } from '../../config/date.helper';
+import { getTodayMX, getHoraMX } from '../../config/date.helper';
+
 
 @Injectable()
 export class PlatillosService {
@@ -80,7 +81,10 @@ export class PlatillosService {
       categoria: dto.categoria || 'Ventas',
       monto: dto.monto,
       fecha: getTodayMX(),
+      hora: getHoraMX(),
       notas: `Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
+    });
+    const movimientoGuardado = await this.movimientoRepo.save(nuevoMov);
 
     return {
       message: 'Venta registrada con éxito y porciones descontadas',

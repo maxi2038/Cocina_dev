@@ -24,4 +24,12 @@ export class CreateMovimientoDto {
   @IsString()
   @IsOptional()
   notas?: string;
+
+  @IsString()
+  @IsOptional()
+  descripcion?: string;
+
+  @IsString()
+  @IsOptional()
+  hora?: string;
 }

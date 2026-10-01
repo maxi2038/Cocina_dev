@@ -209,3 +209,16 @@
   .es-totals .es-total-card:last-child { grid-column: 1; }
   .es-total-card__value { font-size: 18px; }
 }
+
+/* ─── CONCEPTO CON DESCRIPCIÓN ─── */
+.es-concepto-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.es-descripcion {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  font-style: italic;
+}

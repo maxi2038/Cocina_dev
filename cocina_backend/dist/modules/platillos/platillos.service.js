@@ -18,6 +18,7 @@ const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
 const platillo_entity_1 = require("./entities/platillo.entity");
 const movimiento_entity_1 = require("../movimientos/entities/movimiento.entity");
+const date_helper_1 = require("../../config/date.helper");
 let PlatillosService = class PlatillosService {
     constructor(platilloRepo, movimientoRepo) {
         this.platilloRepo = platilloRepo;
@@ -76,7 +77,8 @@ let PlatillosService = class PlatillosService {
             concepto: dto.concepto,
             categoria: dto.categoria || 'Ventas',
             monto: dto.monto,
-            fecha: new Date().toISOString().split('T')[0],
+            fecha: (0, date_helper_1.getTodayMX)(),
+            hora: (0, date_helper_1.getHoraMX)(),
             notas: `Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
         });
         const movimientoGuardado = await this.movimientoRepo.save(nuevoMov);

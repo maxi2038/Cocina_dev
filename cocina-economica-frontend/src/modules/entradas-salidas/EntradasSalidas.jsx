@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatCurrency, formatDate } from '../../data/mockData'
+import { formatCurrency, formatDateTime } from '../../data/mockData'
 import MovimientoModal from './MovimientoModal'
 import './EntradasSalidas.css'
 
@@ -21,7 +21,8 @@ function EntradasSalidas({ movimientos, setMovimientos }) {
     const pasaFiltro = filtro === 'todos' || m.tipo === filtro
     const pasaBusqueda = !busqueda ||
       m.concepto.toLowerCase().includes(busqueda.toLowerCase()) ||
-      m.categoria.toLowerCase().includes(busqueda.toLowerCase())
+      m.categoria.toLowerCase().includes(busqueda.toLowerCase()) ||
+      (m.descripcion && m.descripcion.toLowerCase().includes(busqueda.toLowerCase()))
     return pasaFiltro && pasaBusqueda
   })
 
@@ -120,7 +121,7 @@ function EntradasSalidas({ movimientos, setMovimientos }) {
               <tr>
                 <th>Concepto</th>
                 <th>Categoría</th>
-                <th>Fecha</th>
+                <th>Fecha y hora</th>
                 <th className="text-right">Monto</th>
                 <th></th>
               </tr>
@@ -133,11 +134,16 @@ function EntradasSalidas({ movimientos, setMovimientos }) {
                       <span className={`badge badge--${m.tipo}`}>
                         {m.tipo === 'entrada' ? 'Entrada' : 'Salida'}
                       </span>
-                      <span className="font-medium">{m.concepto}</span>
+                      <div className="es-concepto-text">
+                        <span className="font-medium">{m.concepto}</span>
+                        {m.descripcion && (
+                          <span className="es-descripcion">{m.descripcion}</span>
+                        )}
+                      </div>
                     </div>
                   </td>
                   <td className="text-muted es-cell-sm">{m.categoria}</td>
-                  <td className="text-muted es-cell-sm">{formatDate(m.fecha)}</td>
+                  <td className="text-muted es-cell-sm">{formatDateTime(m.fecha, m.hora)}</td>
                   <td className={`text-right font-medium ${m.tipo === 'entrada' ? 'text-success' : 'text-danger'}`}>
                     {m.tipo === 'entrada' ? '+' : '-'}{formatCurrency(m.monto)}
                   </td>
