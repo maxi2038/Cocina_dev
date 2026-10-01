@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Inversion } from './entities/inversion.entity';
 import { CreateInversionDto, UpdateInversionDto } from './dto/create-inversion.dto';
+import { getTodayMX } from '../../config/date.helper';
 
 @Injectable()
 export class InversionesService {
@@ -28,7 +29,7 @@ export class InversionesService {
   async create(dto: CreateInversionDto): Promise<Inversion> {
     const nuevo = this.inversionRepo.create({
       ...dto,
-      fecha: dto.fecha || new Date().toISOString().split('T')[0],
+      fecha: dto.fecha || getTodayMX(),
     });
     return this.inversionRepo.save(nuevo);
   }

@@ -66,6 +66,9 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
   const [conHuevoExtra, setConHuevoExtra] = useState(false)
   const [error, setError] = useState('')
 
+  // Descripción / mesa de la cuenta (opcional)
+  const [descripcionCuenta, setDescripcionCuenta] = useState('')
+
   // Componentes del día
   const sopaDelDia = platillos.find(p => p.categoria === 'Sopa' && p.disponibleHoy)
   const guisadosDisponibles = platillos.filter(p => p.categoria === 'Guisado' && p.disponibleHoy)
@@ -238,11 +241,12 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       categoria: tieneLlevar ? 'Pedidos' : 'Ventas',
       monto: totalCuenta,
       fecha: getTodayStr(),
-      notas: `Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`
+      notas: `${descripcionCuenta ? `${descripcionCuenta} — ` : ''}Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`
     }
 
     onVentaExitosa({ descuentos: descuentosConsolidados, movimiento: nuevoMovimiento })
     setCarrito([])
+    setDescripcionCuenta('')
     onClose()
   }
 
@@ -492,6 +496,18 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
 
           {/* Total y Botón de Cobro Final */}
           <div className="pos-cart-footer">
+            {/* Campo descripción / mesa (opcional) */}
+            <div className="pos-desc-field">
+              <input
+                type="text"
+                className="pos-desc-input"
+                placeholder="🪑 Mesa, nombre o nota (opcional)..."
+                value={descripcionCuenta}
+                onChange={(e) => setDescripcionCuenta(e.target.value)}
+                maxLength={80}
+              />
+            </div>
+
             <div className="pos-cart-total-row">
               <span className="pos-cart-total-label">Total a cobrar:</span>
               <span className="pos-cart-total-amount">{formatCurrency(totalCuenta)}</span>

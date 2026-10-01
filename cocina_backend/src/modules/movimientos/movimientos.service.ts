@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Movimiento } from './entities/movimiento.entity';
 import { CreateMovimientoDto } from './dto/create-movimiento.dto';
+import { getTodayMX } from '../../config/date.helper';
 
 @Injectable()
 export class MovimientosService {
@@ -36,7 +37,7 @@ export class MovimientosService {
   async create(dto: CreateMovimientoDto): Promise<Movimiento> {
     const nuevo = this.movimientoRepo.create({
       ...dto,
-      fecha: dto.fecha || new Date().toISOString().split('T')[0],
+      fecha: dto.fecha || getTodayMX(),
     });
     return this.movimientoRepo.save(nuevo);
   }

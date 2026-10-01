@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Movimiento } from '../movimientos/entities/movimiento.entity';
 import { Platillo } from '../platillos/entities/platillo.entity';
+import { getTodayMX } from '../../config/date.helper';
 
 @Injectable()
 export class ResumenService {
@@ -14,7 +15,7 @@ export class ResumenService {
   ) {}
 
   async getDashboardData() {
-    const hoy = new Date().toISOString().split('T')[0];
+    const hoy = getTodayMX();
 
     // Todos los movimientos
     const todosMovimientos = await this.movRepo.find({

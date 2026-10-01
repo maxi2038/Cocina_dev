@@ -489,3 +489,30 @@
 .pos-checkbox-label:hover .pos-checkbox-text {
   color: var(--primary);
 }
+
+/* ─── CAMPO DESCRIPCIÓN / MESA ─── */
+.pos-desc-field {
+  width: 100%;
+}
+
+.pos-desc-input {
+  width: 100%;
+  padding: 9px 12px;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text);
+  outline: none;
+  transition: border-color var(--t-fast);
+  box-sizing: border-box;
+}
+
+.pos-desc-input::placeholder {
+  color: var(--text-light);
+}
+
+.pos-desc-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-ring);
+}
