@@ -241,7 +241,8 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       categoria: tieneLlevar ? 'Pedidos' : 'Ventas',
       monto: totalCuenta,
       fecha: getTodayStr(),
-      notas: `${descripcionCuenta ? `${descripcionCuenta} — ` : ''}Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`
+      descripcion: descripcionCuenta || null,
+      notas: `Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`
     }
 
     onVentaExitosa({ descuentos: descuentosConsolidados, movimiento: nuevoMovimiento })
