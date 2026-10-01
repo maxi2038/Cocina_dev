@@ -146,9 +146,14 @@ function mapAppToSupabase(item, table) {
     categoria: item.categoria,
     fecha: item.fecha,
     monto: item.monto,
-    ...(item.descripcion !== undefined && { descripcion: item.descripcion }),
-    ...(item.hora !== undefined && { hora: item.hora }),
-    ...(item.notas !== undefined && { notas: item.notas }),
+    descripcion: item.descripcion || null,
+    notas: item.notas || null,
+    // Si no viene hora, generarla al momento de guardar en zona horaria México
+    hora: item.hora || new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'America/Mexico_City',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
   }
 }
 
