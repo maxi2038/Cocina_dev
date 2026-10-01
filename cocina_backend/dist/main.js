@@ -18,8 +18,8 @@ async function bootstrap() {
         transform: true,
     }));
     const port = process.env.PORT || 3000;
-    await app.listen(port);
-    logger.log(`🚀 Servidor backend de Cocina Económica corriendo en: http://localhost:${port}/api`);
+    await app.listen(port, '0.0.0.0');
+    logger.log(`🚀 Servidor backend de Cocina Económica corriendo en: http://0.0.0.0:${port}/api`);
 }
 bootstrap();
 //# sourceMappingURL=main.js.map

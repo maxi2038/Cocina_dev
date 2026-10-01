@@ -10,6 +10,8 @@ import { InventarioModule } from './modules/inventario/inventario.module';
 import { ProductosModule } from './modules/productos/productos.module';
 import { InversionesModule } from './modules/inversiones/inversiones.module';
 import { ResumenModule } from './modules/resumen/resumen.module';
+import { EmpleadosModule } from './modules/empleados/empleados.module';
+import { AuthModule } from './modules/auth/auth.module';
 
 @Module({
   imports: [
@@ -26,6 +28,8 @@ import { ResumenModule } from './modules/resumen/resumen.module';
     ProductosModule,
     InversionesModule,
     ResumenModule,
+    EmpleadosModule,
+    AuthModule,
   ],
   controllers: [HealthController],
 })
