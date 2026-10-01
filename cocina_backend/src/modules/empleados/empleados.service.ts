@@ -1,7 +1,8 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import * as bcrypt from 'bcrypt';
+// TODO: re-habilitar bcrypt cuando passwords estén hasheados
+// import * as bcrypt from 'bcrypt';
 import { Empleado } from './entities/empleado.entity';
 import { CreateEmpleadoDto, UpdateEmpleadoDto } from './dto/empleado.dto';
 
@@ -33,10 +34,11 @@ export class EmpleadosService {
     const existe = await this.findByEmail(dto.email);
     if (existe) throw new ConflictException('Ya existe un empleado con ese email');
 
-    const hash = await bcrypt.hash(dto.password, 10);
+    // TODO: revertir a bcrypt cuando passwords estén hasheados
+    // const hash = await bcrypt.hash(dto.password, 10);
     const nuevo = this.empleadoRepo.create({
       ...dto,
-      password: hash,
+      password: dto.password, // texto plano temporal
       rol: dto.rol || 'empleado',
       modulosPermitidos: dto.modulosPermitidos || ['comidas-del-dia', 'entradas-salidas'],
     });
@@ -48,7 +50,8 @@ export class EmpleadosService {
   async update(id: number, dto: UpdateEmpleadoDto): Promise<Omit<Empleado, 'password'>> {
     const emp = await this.findOne(id);
     if (dto.password) {
-      dto.password = await bcrypt.hash(dto.password, 10);
+      // TODO: revertir a bcrypt cuando passwords estén hasheados
+      // dto.password = await bcrypt.hash(dto.password, 10);
     }
     Object.assign(emp, dto);
     const guardado = await this.empleadoRepo.save(emp);

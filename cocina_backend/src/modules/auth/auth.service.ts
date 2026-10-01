@@ -1,6 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import * as bcrypt from 'bcrypt';
+// TODO: re-habilitar bcrypt cuando la BD tenga passwords hasheados
+// import * as bcrypt from 'bcrypt';
 import { EmpleadosService } from '../empleados/empleados.service';
 import { getHoraMX, getTodayMX } from '../../config/date.helper';
 
@@ -20,8 +21,9 @@ export class AuthService {
       throw new UnauthorizedException('Credenciales incorrectas');
     }
 
-    // 2. Verificar contraseña
-    const passOk = await bcrypt.compare(password, empleado.password);
+    // 2. Verificar contraseña (temporalmente en texto plano)
+    // TODO: revertir a bcrypt.compare cuando passwords estén hasheados
+    const passOk = password === empleado.password;
     if (!passOk) {
       throw new UnauthorizedException('Credenciales incorrectas');
     }
