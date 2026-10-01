@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatCurrency, formatDateTime } from '../../data/mockData'
+import { formatCurrency, formatDateTime, getTodayStr } from '../../data/mockData'
 import MovimientoModal from './MovimientoModal'
 import './EntradasSalidas.css'
 
@@ -27,10 +27,17 @@ function EntradasSalidas({ movimientos, setMovimientos }) {
   })
 
   const handleAgregar = (datos) => {
+    // Capturar hora de México al momento de guardar
+    const horaMX = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'America/Mexico_City',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
     setMovimientos(prev => [{
       ...datos,
       id: Date.now(),
       monto: parseFloat(datos.monto),
+      hora: horaMX,
     }, ...prev])
     setModalOpen(false)
   }

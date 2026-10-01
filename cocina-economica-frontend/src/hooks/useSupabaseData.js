@@ -145,7 +145,10 @@ function mapAppToSupabase(item, table) {
     concepto: item.concepto,
     categoria: item.categoria,
     fecha: item.fecha,
-    monto: item.monto
+    monto: item.monto,
+    ...(item.descripcion !== undefined && { descripcion: item.descripcion }),
+    ...(item.hora !== undefined && { hora: item.hora }),
+    ...(item.notas !== undefined && { notas: item.notas }),
   }
 }
 
