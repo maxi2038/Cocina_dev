@@ -9,7 +9,7 @@ async function bootstrap() {
   // Prefijo global de API
   app.setGlobalPrefix('api');
 
-  // Habilitar CORS para frontend (Vite en puerto 5173 u otros)
+  // Habilitar CORS para frontend (Vercel u otros)
   app.enableCors({
     origin: '*',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',
@@ -26,8 +26,8 @@ async function bootstrap() {
   );
 
   const port = process.env.PORT || 3000;
-  await app.listen(port);
-  logger.log(`🚀 Servidor backend de Cocina Económica corriendo en: http://localhost:${port}/api`);
+  await app.listen(port, '0.0.0.0');
+  logger.log(`🚀 Servidor backend de Cocina Económica corriendo en: http://0.0.0.0:${port}/api`);
 }
 
 bootstrap();

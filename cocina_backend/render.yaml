@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: cocina-backend
+    env: node
+    region: oregon
+    plan: free
+    rootDir: cocina_backend
+    buildCommand: npm install && npm run build
+    startCommand: node dist/main
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_SYNC
+        value: "false"

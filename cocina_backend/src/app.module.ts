@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { getDatabaseConfig } from './config/database.config';
+import { HealthController } from './health.controller';
 
 import { MovimientosModule } from './modules/movimientos/movimientos.module';
 import { PlatillosModule } from './modules/platillos/platillos.module';
@@ -26,5 +27,6 @@ import { ResumenModule } from './modules/resumen/resumen.module';
     InversionesModule,
     ResumenModule,
   ],
+  controllers: [HealthController],
 })
 export class AppModule {}
