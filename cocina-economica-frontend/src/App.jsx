@@ -5,27 +5,35 @@ import EntradasSalidas from './modules/entradas-salidas/EntradasSalidas'
 import ComidasDelDia from './modules/comidas-del-dia/ComidasDelDia'
 import Inventario from './modules/inventario/Inventario'
 import Inversion from './modules/inversion/Inversion'
+import Empleados from './modules/empleados/Empleados'
+import Login from './modules/login/Login'
 import { useSupabaseData } from './hooks/useSupabaseData'
+import { useAuth } from './context/AuthContext'
 
 function App() {
+  const { empleado, loading } = useAuth()
   const [activeModule, setActiveModule] = useState('resumen')
 
-  // Estado con Supabase (sincronización automática)
-  // Arrays vacíos = sistema limpio sin datos de ejemplo
   const [movimientos, setMovimientos] = useSupabaseData('movimientos', [])
-  const [platillos, setPlatillos] = useSupabaseData('platillos', [])
-  const [inventario, setInventario] = useSupabaseData('inventario', [])
+  const [platillos,   setPlatillos]   = useSupabaseData('platillos',   [])
+  const [inventario,  setInventario]  = useSupabaseData('inventario',  [])
   const [inversiones, setInversiones] = useSupabaseData('inversiones', [])
 
   const handleVenta = (nuevoMovimiento) => {
-    setMovimientos((prev) => [
-      {
-        ...nuevoMovimiento,
-        id: Date.now(),
-      },
-      ...prev,
-    ])
+    setMovimientos((prev) => [{ ...nuevoMovimiento, id: Date.now() }, ...prev])
   }
+
+  // Mientras verifica sesión guardada
+  if (loading) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: '100vh' }}>
+        <div style={{ width: 32, height: 32, border: '3px solid #f97316', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.7s linear infinite' }} />
+      </div>
+    )
+  }
+
+  // Sin sesión → pantalla de login
+  if (!empleado) return <Login />
 
   const renderContent = () => {
     switch (activeModule) {
@@ -45,6 +53,8 @@ function App() {
         return <Inventario inventario={inventario} setInventario={setInventario} />
       case 'inversion':
         return <Inversion inversiones={inversiones} setInversiones={setInversiones} movimientos={movimientos} />
+      case 'empleados':
+        return <Empleados />
       default:
         return <Resumen movimientos={movimientos} platillos={platillos} />
     }

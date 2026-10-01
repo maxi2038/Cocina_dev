@@ -1,0 +1,129 @@
+.emp-no-acceso {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 40vh;
+  color: var(--text-muted);
+  font-size: 14px;
+}
+
+.emp-no-acceso span { font-size: 40px; }
+
+.emp-error {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  color: var(--danger);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.emp-loading {
+  padding: 40px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.emp-table-wrap { overflow-x: auto; }
+
+.emp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+
+.emp-table th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.emp-row td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-light);
+  vertical-align: middle;
+}
+
+.emp-row:last-child td { border-bottom: none; }
+.emp-row:hover td { background: var(--surface-2); }
+
+.emp-dias { font-size: 12px; }
+
+.emp-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.emp-status--active {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.emp-status--inactive {
+  background: var(--surface-2);
+  color: var(--text-muted);
+}
+
+.emp-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.emp-btn-edit,
+.emp-btn-del {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: all var(--t-fast);
+}
+
+.emp-btn-edit:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+.emp-btn-del:hover  { background: var(--danger-bg);     border-color: var(--danger);  color: var(--danger); }
+
+/* Modal — días y módulos */
+.emp-dias-grid,
+.emp-modulos-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emp-dia-btn,
+.emp-modulo-btn {
+  padding: 7px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-md);
+  font-size: 13px;
+  cursor: pointer;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  user-select: none;
+  transition: all var(--t-fast);
+}
+
+.emp-dia-btn.active,
+.emp-modulo-btn.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 600;
+}

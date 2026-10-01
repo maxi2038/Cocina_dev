@@ -1,6 +1,7 @@
+import { useAuth } from '../../context/AuthContext'
 import './Sidebar.css'
 
-const navItems = [
+const ALL_NAV_ITEMS = [
   {
     id: 'resumen',
     label: 'Resumen',
@@ -40,7 +41,6 @@ const navItems = [
       </svg>
     ),
   },
-
   {
     id: 'inversion',
     label: 'Inversión',
@@ -50,9 +50,28 @@ const navItems = [
       </svg>
     ),
   },
+  {
+    id: 'empleados',
+    label: 'Empleados',
+    soloAdmin: true,
+    icon: (
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
+        <circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+    ),
+  },
 ]
 
 function Sidebar({ activeModule, onNavigate, isOpen, onClose }) {
+  const { empleado, logout, puedeVerModulo, isAdmin } = useAuth()
+
+  const navItems = ALL_NAV_ITEMS.filter(item => {
+    if (item.soloAdmin) return isAdmin()
+    return puedeVerModulo(item.id)
+  })
+
   return (
     <>
       {isOpen && <div className="sidebar-overlay" onClick={onClose} />}
@@ -86,9 +105,26 @@ function Sidebar({ activeModule, onNavigate, isOpen, onClose }) {
           ))}
         </nav>
 
-        {/* Footer */}
+        {/* Footer con usuario y logout */}
         <div className="sidebar__footer">
-          <div className="sidebar__footer-text">v1.0 — Solo frontend</div>
+          {empleado && (
+            <div className="sidebar__user">
+              <div className="sidebar__user-avatar">
+                {empleado.nombre.charAt(0).toUpperCase()}
+              </div>
+              <div className="sidebar__user-info">
+                <div className="sidebar__user-name">{empleado.nombre}</div>
+                <div className="sidebar__user-rol">{empleado.rol === 'admin' ? 'Administrador' : 'Empleado'}</div>
+              </div>
+              <button className="sidebar__logout" onClick={logout} title="Cerrar sesión">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                  <polyline points="16 17 21 12 16 7"/>
+                  <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+              </button>
+            </div>
+          )}
         </div>
       </aside>
     </>
