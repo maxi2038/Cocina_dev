@@ -89,9 +89,9 @@ function mapSupabaseToApp(data, table) {
       nombre: item.nombre,
       precio: Number(item.precio),
       categoria: item.categoria,
-      esPermanente: item.es_permanente,
-      cantidadDisponible: item.cantidad_disponible,
-      disponibleHoy: item.disponible_hoy
+      esPermanente: Boolean(item.es_permanente),
+      cantidadDisponible: Number(item.cantidad_disponible || 0),
+      disponibleHoy: Boolean(item.disponible_hoy)
     }))
   }
   
@@ -107,7 +107,42 @@ function mapSupabaseToApp(data, table) {
     }))
   }
 
-  // Para movimientos e inversiones, el formato es casi igual
+  if (table === 'movimientos') {
+    return data.map(item => {
+      // hora, descripcion y descuentos se guardan en notas con prefijo "__meta__:{...} | texto"
+      let descuentos = []
+      let hora = null
+      let descripcion = item.descripcion || null
+      let notas = item.notas || null
+      if (notas && notas.startsWith('__meta__:')) {
+        try {
+          const sepIdx = notas.indexOf(' | ')
+          const jsonPart = sepIdx !== -1
+            ? notas.slice('__meta__:'.length, sepIdx)
+            : notas.slice('__meta__:'.length)
+          const meta = JSON.parse(jsonPart)
+          descuentos  = meta.descuentos  || []
+          hora        = meta.hora        || null
+          if (meta.descripcion) descripcion = meta.descripcion
+          notas       = sepIdx !== -1 ? notas.slice(sepIdx + 3) : null
+        } catch (_) { /* ignorar si falla el parse */ }
+      }
+      return {
+        id: item.id,
+        tipo: item.tipo,
+        concepto: item.concepto,
+        categoria: item.categoria,
+        fecha: item.fecha,
+        monto: Number(item.monto),
+        descripcion,
+        notas,
+        hora,
+        descuentos,
+      }
+    })
+  }
+
+  // Para inversiones, el formato es casi igual
   return data.map(item => ({
     id: item.id,
     ...item,
@@ -120,11 +155,11 @@ function mapAppToSupabase(item, table) {
   if (table === 'platillos') {
     return {
       nombre: item.nombre,
-      precio: item.precio,
+      precio: Number(item.precio),
       categoria: item.categoria,
-      es_permanente: item.esPermanente,
-      cantidad_disponible: item.cantidadDisponible,
-      disponible_hoy: item.disponibleHoy
+      es_permanente: Boolean(item.esPermanente),
+      cantidad_disponible: Number(item.cantidadDisponible || 0),
+      disponible_hoy: Boolean(item.disponibleHoy)
     }
   }
   
@@ -140,6 +175,30 @@ function mapAppToSupabase(item, table) {
   }
 
   // Para movimientos e inversiones
+  if (table === 'movimientos') {
+    // Embedir hora, descripcion y descuentos en notas (no existen como columnas en el schema SQL estándar)
+    const meta = {
+      hora: item.hora || new Date().toLocaleTimeString('en-GB', {
+        timeZone: 'America/Mexico_City',
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
+      descripcion: item.descripcion || null,
+      descuentos: item.descuentos && item.descuentos.length > 0 ? item.descuentos : [],
+    }
+    const metaStr = `__meta__:${JSON.stringify(meta)}`
+    const notasFinal = item.notas ? `${metaStr} | ${item.notas}` : metaStr
+
+    return {
+      tipo: item.tipo,
+      concepto: item.concepto,
+      categoria: item.categoria,
+      fecha: item.fecha,
+      monto: Number(item.monto),
+      notas: notasFinal,
+    }
+  }
+
   return {
     tipo: item.tipo,
     concepto: item.concepto,
@@ -148,7 +207,6 @@ function mapAppToSupabase(item, table) {
     monto: item.monto,
     descripcion: item.descripcion || null,
     notas: item.notas || null,
-    // Si no viene hora, generarla al momento de guardar en zona horaria México
     hora: item.hora || new Date().toLocaleTimeString('en-GB', {
       timeZone: 'America/Mexico_City',
       hour: '2-digit',

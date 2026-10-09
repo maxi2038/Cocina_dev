@@ -44,15 +44,44 @@ function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos 
 
   const handleEliminar = (id) => {
     const mov = movimientos.find(m => m.id === id)
-    // Si el movimiento tiene porciones guardadas (es una venta), devolverlas
-    if (mov && mov.descuentos && mov.descuentos.length > 0 && setPlatillos) {
-      setPlatillos(prev => prev.map(p => {
-        const desc = mov.descuentos.find(d => d.id === p.id)
-        if (desc) {
-          return { ...p, cantidadDisponible: p.cantidadDisponible + desc.cantidad }
+    if (mov && setPlatillos) {
+      let descuentos = Array.isArray(mov.descuentos) ? [...mov.descuentos] : []
+
+      // Fallback: Si no trae el array descuentos estructurado (ej. ventas registradas previamente),
+      // inferir los platillos involucrados buscando sus nombres en el concepto / descripción
+      if (descuentos.length === 0 && (mov.tipo === 'entrada' || mov.categoria === 'Ventas' || mov.categoria === 'Pedidos')) {
+        const texto = `${mov.concepto || ''} ${mov.descripcion || ''} ${mov.notas || ''}`.toLowerCase()
+        if (platillos && platillos.length > 0) {
+          platillos.forEach(p => {
+            if (p.nombre && p.nombre.trim().length >= 3) {
+              const nomLower = p.nombre.toLowerCase().trim()
+              if (texto.includes(nomLower)) {
+                // Buscar si viene una cantidad ej. "2x Pollo" o "2 Pollo", si no, 1
+                const regex = new RegExp(`(\\d+)\\s*x?\\s*${nomLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`)
+                const match = texto.match(regex)
+                const cant = match ? parseInt(match[1], 10) : 1
+                descuentos.push({ id: p.id, nombre: p.nombre, cantidad: cant })
+              }
+            }
+          })
         }
-        return p
-      }))
+      }
+
+      // Devolver las porciones a los platillos
+      if (descuentos.length > 0) {
+        setPlatillos(prev => prev.map(p => {
+          const desc = descuentos.find(d => 
+            (d.id && Number(d.id) === Number(p.id)) ||
+            (d.nombre && p.nombre && d.nombre.toLowerCase().trim() === p.nombre.toLowerCase().trim())
+          )
+          if (desc) {
+            const cantActual = Number(p.cantidadDisponible || 0)
+            const cantADevolver = Number(desc.cantidad || 0)
+            return { ...p, cantidadDisponible: cantActual + cantADevolver }
+          }
+          return p
+        }))
+      }
     }
     setMovimientos(prev => prev.filter(m => m.id !== id))
   }

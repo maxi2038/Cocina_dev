@@ -72,9 +72,13 @@ function ComidasDelDia({ platillos, setPlatillos, onVenta }) {
   const handleVentaExitosa = ({ descuentos, movimiento }) => {
     // 1. Descontar las porciones
     setPlatillos(prev => prev.map(p => {
-      const desc = descuentos.find(d => d.id === p.id)
+      const desc = descuentos.find(d => 
+        (d.id && Number(d.id) === Number(p.id)) ||
+        (d.nombre && p.nombre && d.nombre.toLowerCase().trim() === p.nombre.toLowerCase().trim())
+      )
       if (desc) {
-        const nuevaCant = Math.max(0, p.cantidadDisponible - desc.cantidad)
+        const cantActual = Number(p.cantidadDisponible || 0)
+        const nuevaCant = Math.max(0, cantActual - Number(desc.cantidad || 0))
         return { ...p, cantidadDisponible: nuevaCant }
       }
       return p

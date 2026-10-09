@@ -230,10 +230,14 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       })
     })
 
-    const descuentosConsolidados = Object.entries(mapaDescuentos).map(([id, cant]) => ({
-      id: Number(id),
-      cantidad: cant
-    }))
+    const descuentosConsolidados = Object.entries(mapaDescuentos).map(([id, cant]) => {
+      const pObj = platillos.find(p => String(p.id) === String(id))
+      return {
+        id: Number(id),
+        nombre: pObj ? pObj.nombre : '',
+        cantidad: Number(cant),
+      }
+    })
 
     // Construir concepto descriptivo para Entradas
     const resumenItems = carrito.map(i => `${i.cantidad}x ${i.detalle}`).join(', ')
