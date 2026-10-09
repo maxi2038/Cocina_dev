@@ -9,7 +9,7 @@ const FILTROS = [
   { id: 'salida',  label: 'Salidas' },
 ]
 
-function EntradasSalidas({ movimientos, setMovimientos }) {
+function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos }) {
   const [filtro, setFiltro]       = useState('todos')
   const [modalOpen, setModalOpen] = useState(false)
   const [busqueda, setBusqueda]   = useState('')
@@ -43,6 +43,17 @@ function EntradasSalidas({ movimientos, setMovimientos }) {
   }
 
   const handleEliminar = (id) => {
+    const mov = movimientos.find(m => m.id === id)
+    // Si el movimiento tiene porciones guardadas (es una venta), devolverlas
+    if (mov && mov.descuentos && mov.descuentos.length > 0 && setPlatillos) {
+      setPlatillos(prev => prev.map(p => {
+        const desc = mov.descuentos.find(d => d.id === p.id)
+        if (desc) {
+          return { ...p, cantidadDisponible: p.cantidadDisponible + desc.cantidad }
+        }
+        return p
+      }))
+    }
     setMovimientos(prev => prev.filter(m => m.id !== id))
   }
 

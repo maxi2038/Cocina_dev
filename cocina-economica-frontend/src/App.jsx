@@ -20,7 +20,13 @@ function App() {
   const [inversiones, setInversiones] = useSupabaseData('inversiones', [])
 
   const handleVenta = (nuevoMovimiento) => {
-    setMovimientos((prev) => [{ ...nuevoMovimiento, id: Date.now() }, ...prev])
+    // Capturar hora de México al momento de registrar la venta
+    const horaMX = new Date().toLocaleTimeString('en-GB', {
+      timeZone: 'America/Mexico_City',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+    setMovimientos((prev) => [{ ...nuevoMovimiento, id: Date.now(), hora: horaMX }, ...prev])
   }
 
   // Mientras verifica sesión guardada
@@ -40,7 +46,7 @@ function App() {
       case 'resumen':
         return <Resumen movimientos={movimientos} platillos={platillos} />
       case 'entradas-salidas':
-        return <EntradasSalidas movimientos={movimientos} setMovimientos={setMovimientos} />
+        return <EntradasSalidas movimientos={movimientos} setMovimientos={setMovimientos} platillos={platillos} setPlatillos={setPlatillos} />
       case 'comidas-del-dia':
         return (
           <ComidasDelDia

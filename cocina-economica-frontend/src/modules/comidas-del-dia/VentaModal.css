@@ -451,7 +451,25 @@
   .pos-cart-item-actions {
     justify-content: space-between;
   }
+
+  /* Huevo extra y envío en móvil */
+  .pos-huevo-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pos-envio-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .pos-envio-monto {
+    align-self: stretch;
+    justify-content: center;
+  }
 }
+
 
 
 /* ─── HUEVO EXTRA CHECKBOX ─── */
@@ -515,4 +533,73 @@
 .pos-desc-input:focus {
   border-color: var(--primary);
   box-shadow: 0 0 0 2px var(--primary-ring);
+}
+
+/* ─── HUEVO EXTRA (selector de cantidad) ─── */
+.pos-huevo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ─── ENVÍO (para llevar) ─── */
+.pos-envio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pos-envio-monto {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--r-md);
+  padding: 4px 10px;
+}
+
+.pos-envio-input {
+  width: 60px;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary);
+  text-align: center;
+  outline: none;
+  -moz-appearance: textfield;
+}
+
+.pos-envio-input::-webkit-outer-spin-button,
+.pos-envio-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+}
+
+/* ─── CANTIDAD PEQUEÑA (variante para huevos) ─── */
+.pos-qty-buttons--sm {
+  gap: 6px;
+}
+
+.pos-qty-buttons--sm .pos-qty-btn {
+  width: 28px;
+  height: 28px;
+  font-size: 14px;
+}
+
+.pos-qty-buttons--sm .pos-qty-val {
+  min-width: 22px;
+  font-size: 15px;
+}
+
+/* ─── DESGLOSE SUBTOTALES (envío) ─── */
+.pos-cart-subtotal-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  padding: 2px 0;
 }

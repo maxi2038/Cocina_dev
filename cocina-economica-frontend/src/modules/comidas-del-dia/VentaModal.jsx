@@ -63,7 +63,11 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
   const [guisadoId, setGuisadoId] = useState('')
   const [porcionTipo, setPorcionTipo] = useState('arroz')
   const [cantidad, setCantidad] = useState(1)
-  const [conHuevoExtra, setConHuevoExtra] = useState(false)
+  // huevosExtra: número de huevos (0 = sin huevo extra)
+  const [huevosExtra, setHuevosExtra] = useState(0)
+  // Envío para llevar
+  const [cobrarEnvio, setCobrarEnvio] = useState(false)
+  const [costoEnvio, setCostoEnvio] = useState(30)
   const [error, setError] = useState('')
 
   // Descripción / mesa de la cuenta (opcional)
@@ -107,8 +111,8 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
     let porcionNombre = ''
     const descuentosItem = []
     
-    // Calcular precio con huevo extra si aplica
-    const precioConHuevo = conHuevoExtra ? opcionActual.precio + 10 : opcionActual.precio
+    // Calcular precio con huevos extra si aplica
+    const precioConHuevo = opcionActual.precio + (huevosExtra * 10)
 
     if (tipoSeleccionado === 'completa' || tipoSeleccionado === 'llevar') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
@@ -118,28 +122,28 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `${opcionActual.nombre}: ${guisadoObj.nombre}${sopaDelDia ? ` (+ ${sopaDelDia.nombre})` : ''}${conHuevoExtra ? ' + Huevo extra' : ''}`
+      detalleNombre = `${opcionActual.nombre}: ${guisadoObj.nombre}${sopaDelDia ? ` (+ ${sopaDelDia.nombre})` : ''}${huevosExtra > 0 ? ` + ${huevosExtra} huevo${huevosExtra > 1 ? 's' : ''} extra` : ''}`
     } else if (tipoSeleccionado === 'guisado') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
       descuentosItem.push({ id: guisadoObj.id, cantidad })
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `Solo guisado: ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
+      detalleNombre = `Solo guisado: ${guisadoObj.nombre}${huevosExtra > 0 ? ` + ${huevosExtra} huevo${huevosExtra > 1 ? 's' : ''} extra` : ''}`
     } else if (tipoSeleccionado === 'guisado_topper') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
       descuentosItem.push({ id: guisadoObj.id, cantidad })
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `Solo guisado (sus toppers): ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
+      detalleNombre = `Solo guisado (sus toppers): ${guisadoObj.nombre}${huevosExtra > 0 ? ` + ${huevosExtra} huevo${huevosExtra > 1 ? 's' : ''} extra` : ''}`
     } else if (tipoSeleccionado === 'sin_arroz_sopa') {
       guisadoObj = guisadosDisponibles.find(g => g.id === Number(guisadoId))
       descuentosItem.push({ id: guisadoObj.id, cantidad })
       if (frijolDelDia) descuentosItem.push({ id: frijolDelDia.id, cantidad })
       if (aguaDelDia) descuentosItem.push({ id: aguaDelDia.id, cantidad })
 
-      detalleNombre = `Comida sin arroz/sopa: ${guisadoObj.nombre}${conHuevoExtra ? ' + Huevo extra' : ''}`
+      detalleNombre = `Comida sin arroz/sopa: ${guisadoObj.nombre}${huevosExtra > 0 ? ` + ${huevosExtra} huevo${huevosExtra > 1 ? 's' : ''} extra` : ''}`
     } else if (tipoSeleccionado === 'porcion') {
       let itemPorcion = null
       if (porcionTipo === 'arroz') {
@@ -168,14 +172,14 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       precioUnitario: precioConHuevo,
       cantidad,
       subtotal: precioConHuevo * cantidad,
-      conHuevoExtra: conHuevoExtra,
+      huevosExtra,
       guisado: guisadoObj,
       descuentos: descuentosItem,
     }
 
     setCarrito(prev => [...prev, nuevoItem])
-    setCantidad(1) // Reset cantidad a 1 para el siguiente
-    setConHuevoExtra(false) // Reset huevo extra
+    setCantidad(1)     // Reset cantidad a 1 para el siguiente
+    setHuevosExtra(0)  // Reset huevos extra
   }
 
   // Eliminar un ítem del carrito
@@ -205,7 +209,9 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
   }
 
   // Gran Total a Cobrar
-  const totalCuenta = carrito.reduce((sum, item) => sum + item.subtotal, 0)
+  const subtotalComidas = carrito.reduce((sum, item) => sum + item.subtotal, 0)
+  const totalEnvio = cobrarEnvio ? costoEnvio : 0
+  const totalCuenta = subtotalComidas + totalEnvio
   const totalArticulos = carrito.reduce((sum, item) => sum + item.cantidad, 0)
 
   // Confirmar y cobrar toda la orden
@@ -231,7 +237,8 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
 
     // Construir concepto descriptivo para Entradas
     const resumenItems = carrito.map(i => `${i.cantidad}x ${i.detalle}`).join(', ')
-    const conceptoFinal = `Cuenta (${totalArticulos} items): ${resumenItems}`
+    const envioStr = cobrarEnvio ? ` + Envío $${costoEnvio}` : ''
+    const conceptoFinal = `Cuenta (${totalArticulos} items): ${resumenItems}${envioStr}`
 
     const tieneLlevar = carrito.some(i => i.tipo === 'llevar')
 
@@ -242,12 +249,16 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       monto: totalCuenta,
       fecha: getTodayStr(),
       descripcion: descripcionCuenta || null,
-      notas: `Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`
+      notas: `Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`,
+      // Guardar descuentos para poder restaurar porciones si se elimina la venta
+      descuentos: descuentosConsolidados,
     }
 
     onVentaExitosa({ descuentos: descuentosConsolidados, movimiento: nuevoMovimiento })
     setCarrito([])
     setDescripcionCuenta('')
+    setCobrarEnvio(false)
+    setCostoEnvio(30)
     onClose()
   }
 
@@ -376,19 +387,64 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
             </div>
           )}
 
-          {/* Checkbox Huevo Extra (solo para comidas con guisado) */}
+          {/* Huevo Extra — selector de cantidad (solo para comidas con guisado) */}
           {['completa', 'llevar', 'guisado', 'guisado_topper', 'sin_arroz_sopa'].includes(tipoSeleccionado) && (
             <div className="pos-extra-options">
-              <label className="pos-checkbox-label">
-                <input
-                  type="checkbox"
-                  checked={conHuevoExtra}
-                  onChange={(e) => setConHuevoExtra(e.target.checked)}
-                />
+              <div className="pos-huevo-row">
                 <span className="pos-checkbox-text">
-                  🥚 <strong>Huevo extra</strong> <span className="text-success">(+$10)</span>
+                  🥚 <strong>Huevos extra</strong> <span className="text-success">(+$10 c/u)</span>
                 </span>
-              </label>
+                <div className="pos-qty-buttons pos-qty-buttons--sm">
+                  <button
+                    type="button"
+                    className="pos-qty-btn"
+                    onClick={() => setHuevosExtra(Math.max(0, huevosExtra - 1))}
+                    disabled={huevosExtra === 0}
+                  >
+                    −
+                  </button>
+                  <span className="pos-qty-val">{huevosExtra}</span>
+                  <button
+                    type="button"
+                    className="pos-qty-btn"
+                    onClick={() => setHuevosExtra(Math.min(5, huevosExtra + 1))}
+                    disabled={huevosExtra >= 5}
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Envío — solo aparece cuando se selecciona "Para Llevar" */}
+          {tipoSeleccionado === 'llevar' && (
+            <div className="pos-extra-options">
+              <div className="pos-envio-row">
+                <label className="pos-checkbox-label">
+                  <input
+                    type="checkbox"
+                    checked={cobrarEnvio}
+                    onChange={(e) => setCobrarEnvio(e.target.checked)}
+                  />
+                  <span className="pos-checkbox-text">
+                    🛵 <strong>Cobrar envío</strong>
+                  </span>
+                </label>
+                {cobrarEnvio && (
+                  <div className="pos-envio-monto">
+                    <span className="text-muted">$</span>
+                    <input
+                      type="number"
+                      className="pos-envio-input"
+                      min="0"
+                      step="5"
+                      value={costoEnvio}
+                      onChange={(e) => setCostoEnvio(Math.max(0, Number(e.target.value)))}
+                    />
+                  </div>
+                )}
+              </div>
             </div>
           )}
 
@@ -420,7 +476,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
               className="btn btn-secondary btn-add-cart"
               onClick={handleAgregarAlCarrito}
             >
-              ➕ Agregar a la Cuenta ({formatCurrency((conHuevoExtra ? opcionActual.precio + 10 : opcionActual.precio) * cantidad)})
+              ➕ Agregar a la Cuenta ({formatCurrency((opcionActual.precio + huevosExtra * 10) * cantidad)})
             </button>
           </div>
         </div>
@@ -508,6 +564,20 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
                 maxLength={80}
               />
             </div>
+
+            {/* Desglose si hay envío */}
+            {cobrarEnvio && (
+              <>
+                <div className="pos-cart-subtotal-row">
+                  <span className="text-muted">Subtotal comidas:</span>
+                  <span className="text-muted">{formatCurrency(subtotalComidas)}</span>
+                </div>
+                <div className="pos-cart-subtotal-row">
+                  <span className="text-muted">🛵 Envío:</span>
+                  <span className="text-muted">+ {formatCurrency(totalEnvio)}</span>
+                </div>
+              </>
+            )}
 
             <div className="pos-cart-total-row">
               <span className="pos-cart-total-label">Total a cobrar:</span>
