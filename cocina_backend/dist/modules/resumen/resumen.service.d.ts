@@ -22,4 +22,17 @@ export declare class ResumenService {
         ultimosMovimientos: Movimiento[];
         menuHoy: Platillo[];
     }>;
+    getEstadisticasSemanales(fechaReferencia?: string): Promise<{
+        semana: {
+            lunes: string;
+            domingo: string;
+            esActual: boolean;
+            totalEntradas: any;
+            totalSalidas: any;
+            balance: number;
+            margen: number;
+        };
+        dias: any[];
+        semanasDisponibles: string[];
+    }>;
 }

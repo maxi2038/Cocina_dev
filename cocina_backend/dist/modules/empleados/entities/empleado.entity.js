@@ -39,19 +39,19 @@ __decorate([
     __metadata("design:type", Boolean)
 ], Empleado.prototype, "activo", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true }),
+    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true, name: 'dias_turno' }),
     __metadata("design:type", Array)
 ], Empleado.prototype, "diasTurno", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 5, nullable: true }),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 5, nullable: true, name: 'hora_inicio' }),
     __metadata("design:type", String)
 ], Empleado.prototype, "horaInicio", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 5, nullable: true }),
+    (0, typeorm_1.Column)({ type: 'varchar', length: 5, nullable: true, name: 'hora_fin' }),
     __metadata("design:type", String)
 ], Empleado.prototype, "horaFin", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true }),
+    (0, typeorm_1.Column)({ type: 'jsonb', nullable: true, name: 'modulos_permitidos' }),
     __metadata("design:type", Array)
 ], Empleado.prototype, "modulosPermitidos", void 0);
 __decorate([

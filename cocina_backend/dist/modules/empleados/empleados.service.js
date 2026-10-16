@@ -16,7 +16,6 @@ exports.EmpleadosService = void 0;
 const common_1 = require("@nestjs/common");
 const typeorm_1 = require("@nestjs/typeorm");
 const typeorm_2 = require("typeorm");
-const bcrypt = require("bcrypt");
 const empleado_entity_1 = require("./entities/empleado.entity");
 let EmpleadosService = class EmpleadosService {
     constructor(empleadoRepo) {
@@ -41,10 +40,9 @@ let EmpleadosService = class EmpleadosService {
         const existe = await this.findByEmail(dto.email);
         if (existe)
             throw new common_1.ConflictException('Ya existe un empleado con ese email');
-        const hash = await bcrypt.hash(dto.password, 10);
         const nuevo = this.empleadoRepo.create({
             ...dto,
-            password: hash,
+            password: dto.password,
             rol: dto.rol || 'empleado',
             modulosPermitidos: dto.modulosPermitidos || ['comidas-del-dia', 'entradas-salidas'],
         });
@@ -55,7 +53,6 @@ let EmpleadosService = class EmpleadosService {
     async update(id, dto) {
         const emp = await this.findOne(id);
         if (dto.password) {
-            dto.password = await bcrypt.hash(dto.password, 10);
         }
         Object.assign(emp, dto);
         const guardado = await this.empleadoRepo.save(emp);

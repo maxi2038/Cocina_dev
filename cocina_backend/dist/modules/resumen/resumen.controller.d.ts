@@ -19,4 +19,17 @@ export declare class ResumenController {
         ultimosMovimientos: import("../movimientos/entities/movimiento.entity").Movimiento[];
         menuHoy: import("../platillos/entities/platillo.entity").Platillo[];
     }>;
+    getEstadisticas(fecha?: string): Promise<{
+        semana: {
+            lunes: string;
+            domingo: string;
+            esActual: boolean;
+            totalEntradas: any;
+            totalSalidas: any;
+            balance: number;
+            margen: number;
+        };
+        dias: any[];
+        semanasDisponibles: string[];
+    }>;
 }

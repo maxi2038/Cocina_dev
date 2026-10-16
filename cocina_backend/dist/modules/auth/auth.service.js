@@ -12,7 +12,6 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
-const bcrypt = require("bcrypt");
 const empleados_service_1 = require("../empleados/empleados.service");
 const date_helper_1 = require("../../config/date.helper");
 const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
@@ -26,7 +25,7 @@ let AuthService = class AuthService {
         if (!empleado || !empleado.activo) {
             throw new common_1.UnauthorizedException('Credenciales incorrectas');
         }
-        const passOk = await bcrypt.compare(password, empleado.password);
+        const passOk = password === empleado.password;
         if (!passOk) {
             throw new common_1.UnauthorizedException('Credenciales incorrectas');
         }

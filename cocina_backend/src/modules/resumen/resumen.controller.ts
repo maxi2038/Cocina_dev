@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Query } from '@nestjs/common';
 import { ResumenService } from './resumen.service';
 
 @Controller('resumen')
@@ -8,5 +8,10 @@ export class ResumenController {
   @Get()
   getDashboard() {
     return this.resumenService.getDashboardData();
+  }
+
+  @Get('estadisticas')
+  getEstadisticas(@Query('fecha') fecha?: string) {
+    return this.resumenService.getEstadisticasSemanales(fecha);
   }
 }
