@@ -135,3 +135,77 @@ export const getTodayStr = () => {
   // sea correcta aunque el servidor/navegador esté en otra zona horaria
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' })
 }
+
+export const formatDateISO = (d) => {
+  const year = d.getFullYear()
+  const month = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+export const parseDateLocal = (dateStr) => {
+  if (!dateStr) return new Date()
+  const [y, m, d] = dateStr.split('-').map(Number)
+  return new Date(y, m - 1, d, 12, 0, 0)
+}
+
+/**
+ * Obtiene el lunes (YYYY-MM-DD) de la semana que contiene a `dateStr`
+ */
+export const getMondayOfWeek = (dateStr) => {
+  const dt = parseDateLocal(dateStr)
+  const day = dt.getDay() // 0 = Domingo, 1 = Lunes, ...
+  const diff = day === 0 ? -6 : 1 - day
+  const monday = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + diff, 12, 0, 0)
+  return formatDateISO(monday)
+}
+
+/**
+ * Obtiene el domingo (YYYY-MM-DD) de la semana a partir de su lunes
+ */
+export const getSundayOfWeek = (mondayStr) => {
+  const dt = parseDateLocal(mondayStr)
+  const sunday = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + 6, 12, 0, 0)
+  return formatDateISO(sunday)
+}
+
+/**
+ * Genera el array de 7 días (Lunes a Domingo) para la semana que empieza en `mondayStr`
+ */
+export const getWeekDays = (mondayStr) => {
+  const dt = parseDateLocal(mondayStr)
+  const days = []
+  const names = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo']
+  const shortNames = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+  const today = getTodayStr()
+
+  for (let i = 0; i < 7; i++) {
+    const cur = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate() + i, 12, 0, 0)
+    const dateStr = formatDateISO(cur)
+    days.push({
+      dateStr,
+      dayName: names[i],
+      shortName: shortNames[i],
+      dayNum: cur.getDate(),
+      monthShort: cur.toLocaleDateString('es-MX', { month: 'short' }),
+      isToday: dateStr === today,
+    })
+  }
+  return days
+}
+
+/**
+ * Formatea un rango de semana de forma amigable (ej. "13 al 19 de oct 2026")
+ */
+export const formatWeekLabel = (mondayStr, sundayStr) => {
+  const mDt = parseDateLocal(mondayStr)
+  const sDt = parseDateLocal(sundayStr)
+  const mMes = mDt.toLocaleDateString('es-MX', { month: 'short' })
+  const sMes = sDt.toLocaleDateString('es-MX', { month: 'short' })
+  const sYear = sDt.getFullYear()
+
+  if (mMes === sMes) {
+    return `${mDt.getDate()} al ${sDt.getDate()} de ${sMes} ${sYear}`
+  }
+  return `${mDt.getDate()} ${mMes} al ${sDt.getDate()} ${sMes} ${sYear}`
+}

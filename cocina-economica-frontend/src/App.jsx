@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Layout from './components/layout/Layout'
 import Resumen from './modules/resumen/Resumen'
+import Estadisticas from './modules/estadisticas/Estadisticas'
 import EntradasSalidas from './modules/entradas-salidas/EntradasSalidas'
 import ComidasDelDia from './modules/comidas-del-dia/ComidasDelDia'
 import Inventario from './modules/inventario/Inventario'
@@ -45,6 +46,8 @@ function App() {
     switch (activeModule) {
       case 'resumen':
         return <Resumen movimientos={movimientos} platillos={platillos} />
+      case 'estadisticas':
+        return <Estadisticas movimientos={movimientos} />
       case 'entradas-salidas':
         return <EntradasSalidas movimientos={movimientos} setMovimientos={setMovimientos} platillos={platillos} setPlatillos={setPlatillos} />
       case 'comidas-del-dia':

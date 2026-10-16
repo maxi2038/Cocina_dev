@@ -1,8 +1,8 @@
-import { formatCurrency, formatDate } from '../../data/mockData'
+import { formatCurrency, formatDate, getTodayStr } from '../../data/mockData'
 import './Resumen.css'
 
 function Resumen({ movimientos, platillos }) {
-  const hoy = new Date().toISOString().split('T')[0]
+  const hoy = getTodayStr()
 
   const movHoy        = movimientos.filter(m => m.fecha === hoy)
   const entradasHoy   = movHoy.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.monto, 0)
@@ -16,6 +16,7 @@ function Resumen({ movimientos, platillos }) {
   const platillosHoy  = platillos.filter(p => p.disponibleHoy)
 
   const fechaTexto = new Date().toLocaleDateString('es-MX', {
+    timeZone: 'America/Mexico_City',
     weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
   })
 

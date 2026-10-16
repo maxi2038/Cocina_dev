@@ -21,6 +21,7 @@ function ComidasDelDia({ platillos, setPlatillos, onVenta }) {
   const [busqueda, setBusqueda]         = useState('')
 
   const fecha = new Date().toLocaleDateString('es-MX', {
+    timeZone: 'America/Mexico_City',
     weekday: 'long', day: 'numeric', month: 'long',
   })
 

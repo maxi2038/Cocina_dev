@@ -4,6 +4,7 @@ import Modal from '../../components/ui/Modal'
 const DIAS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo']
 const MODULOS = [
   { id: 'resumen',          label: 'Resumen' },
+  { id: 'estadisticas',     label: 'Estadísticas' },
   { id: 'comidas-del-dia',  label: 'Comidas del día' },
   { id: 'entradas-salidas', label: 'Entradas y salidas' },
   { id: 'inventario',       label: 'Inventario' },
