@@ -6,7 +6,6 @@ export declare class Platillo {
     cantidadDisponible: number;
     disponibleHoy: boolean;
     esPermanente: boolean;
-    activo: boolean;
     createdAt: Date;
     updatedAt: Date;
 }

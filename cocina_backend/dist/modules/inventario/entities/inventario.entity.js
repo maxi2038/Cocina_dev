@@ -44,14 +44,6 @@ __decorate([
     __metadata("design:type", Number)
 ], Inventario.prototype, "precioUnitario", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 150, nullable: true }),
-    __metadata("design:type", String)
-], Inventario.prototype, "proveedor", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
-    __metadata("design:type", String)
-], Inventario.prototype, "notas", void 0);
-__decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp', name: 'created_at' }),
     __metadata("design:type", Date)
 ], Inventario.prototype, "createdAt", void 0);

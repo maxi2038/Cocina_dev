@@ -6,8 +6,6 @@ export declare class Inventario {
     unidad: string;
     stockMinimo: number;
     precioUnitario: number;
-    proveedor: string;
-    notas: string;
     createdAt: Date;
     updatedAt: Date;
 }

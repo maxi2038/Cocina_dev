@@ -45,7 +45,7 @@ let ResumenService = class ResumenService {
             .reduce((s, m) => s + Number(m.monto), 0);
         const balanceTotal = totalEntradas - totalSalidas;
         const platillosHoy = await this.platilloRepo.find({
-            where: { disponibleHoy: true, activo: true },
+            where: { disponibleHoy: true },
             order: { categoria: 'ASC', nombre: 'ASC' },
         });
         return {

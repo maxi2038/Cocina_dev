@@ -31,9 +31,6 @@ export class Platillo {
   @Column({ type: 'boolean', name: 'es_permanente', default: false })
   esPermanente: boolean;
 
-  @Column({ type: 'boolean', default: true })
-  activo: boolean;
-
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
   createdAt: Date;
 

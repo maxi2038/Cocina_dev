@@ -6,7 +6,6 @@ export declare class Movimiento {
     categoria: string;
     monto: number;
     fecha: string;
-    comprobante_url: string;
     notas: string;
     createdAt: Date;
     updatedAt: Date;

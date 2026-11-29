@@ -49,7 +49,7 @@ export class ResumenService {
 
     // Platillos disponibles hoy
     const platillosHoy = await this.platilloRepo.find({
-      where: { disponibleHoy: true, activo: true },
+      where: { disponibleHoy: true },
       order: { categoria: 'ASC', nombre: 'ASC' },
     });
 

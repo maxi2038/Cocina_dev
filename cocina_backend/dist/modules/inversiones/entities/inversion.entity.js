@@ -36,18 +36,6 @@ __decorate([
     __metadata("design:type", String)
 ], Inversion.prototype, "fecha", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 150, nullable: true }),
-    __metadata("design:type", String)
-], Inversion.prototype, "proveedor", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
-    __metadata("design:type", String)
-], Inversion.prototype, "comprobante_url", void 0);
-__decorate([
-    (0, typeorm_1.Column)({ type: 'text', nullable: true }),
-    __metadata("design:type", String)
-], Inversion.prototype, "notas", void 0);
-__decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp', name: 'created_at' }),
     __metadata("design:type", Date)
 ], Inversion.prototype, "createdAt", void 0);

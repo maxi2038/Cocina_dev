@@ -31,12 +31,6 @@ export class Inventario {
   @Column({ type: 'decimal', precision: 10, scale: 2, name: 'precio_unitario', default: 0 })
   precioUnitario: number;
 
-  @Column({ type: 'varchar', length: 150, nullable: true })
-  proveedor: string;
-
-  @Column({ type: 'text', nullable: true })
-  notas: string;
-
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
   createdAt: Date;
 

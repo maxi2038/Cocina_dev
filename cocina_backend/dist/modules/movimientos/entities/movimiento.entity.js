@@ -44,10 +44,6 @@ __decorate([
     __metadata("design:type", String)
 ], Movimiento.prototype, "fecha", void 0);
 __decorate([
-    (0, typeorm_1.Column)({ type: 'varchar', length: 500, nullable: true }),
-    __metadata("design:type", String)
-], Movimiento.prototype, "comprobante_url", void 0);
-__decorate([
     (0, typeorm_1.Column)({ type: 'text', nullable: true }),
     __metadata("design:type", String)
 ], Movimiento.prototype, "notas", void 0);

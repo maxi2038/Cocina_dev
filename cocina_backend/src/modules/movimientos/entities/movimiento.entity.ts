@@ -34,9 +34,6 @@ export class Movimiento {
   @Index('idx_movimientos_fecha')
   fecha: string;
 
-  @Column({ type: 'varchar', length: 500, nullable: true })
-  comprobante_url: string;
-
   @Column({ type: 'text', nullable: true })
   notas: string;
 

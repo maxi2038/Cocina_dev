@@ -25,7 +25,7 @@ let PlatillosService = class PlatillosService {
         this.movimientoRepo = movimientoRepo;
     }
     async findAll(soloDisponibles = false) {
-        const where = { activo: true };
+        const where = {};
         if (soloDisponibles) {
             where.disponibleHoy = true;
         }
@@ -35,7 +35,7 @@ let PlatillosService = class PlatillosService {
         });
     }
     async findOne(id) {
-        const platillo = await this.platilloRepo.findOne({ where: { id, activo: true } });
+        const platillo = await this.platilloRepo.findOne({ where: { id } });
         if (!platillo) {
             throw new common_1.NotFoundException(`Platillo con ID ${id} no encontrado`);
         }

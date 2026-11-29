@@ -4,9 +4,6 @@ export declare class Inversion {
     categoria: string;
     monto: number;
     fecha: string;
-    proveedor: string;
-    comprobante_url: string;
-    notas: string;
     createdAt: Date;
     updatedAt: Date;
 }

@@ -19,7 +19,7 @@ export class PlatillosService {
   ) {}
 
   async findAll(soloDisponibles = false): Promise<Platillo[]> {
-    const where: any = { activo: true };
+    const where: any = {};
     if (soloDisponibles) {
       where.disponibleHoy = true;
     }
@@ -30,7 +30,7 @@ export class PlatillosService {
   }
 
   async findOne(id: number): Promise<Platillo> {
-    const platillo = await this.platilloRepo.findOne({ where: { id, activo: true } });
+    const platillo = await this.platilloRepo.findOne({ where: { id } });
     if (!platillo) {
       throw new NotFoundException(`Platillo con ID ${id} no encontrado`);
     }
