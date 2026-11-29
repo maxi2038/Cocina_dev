@@ -73,6 +73,9 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
   // Descripción / mesa de la cuenta (opcional)
   const [descripcionCuenta, setDescripcionCuenta] = useState('')
 
+  // Tipo de pago
+  const [tipoPago, setTipoPago] = useState('efectivo')
+
   // Componentes del día
   const sopaDelDia = platillos.find(p => p.categoria === 'Sopa' && p.disponibleHoy)
   const guisadosDisponibles = platillos.filter(p => p.categoria === 'Guisado' && p.disponibleHoy)
@@ -253,6 +256,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
       monto: totalCuenta,
       fecha: getTodayStr(),
       descripcion: descripcionCuenta || null,
+      tipoPago: tipoPago,
       notas: `Orden de ${totalArticulos} alimentos cobrada en Comidas del Día`,
       // Guardar descuentos para poder restaurar porciones si se elimina la venta
       descuentos: descuentosConsolidados,
@@ -261,6 +265,7 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
     onVentaExitosa({ descuentos: descuentosConsolidados, movimiento: nuevoMovimiento })
     setCarrito([])
     setDescripcionCuenta('')
+    setTipoPago('efectivo')
     setCobrarEnvio(false)
     setCostoEnvio(30)
     onClose()
@@ -586,6 +591,22 @@ function VentaModal({ isOpen, onClose, platillos, onVentaExitosa }) {
             <div className="pos-cart-total-row">
               <span className="pos-cart-total-label">Total a cobrar:</span>
               <span className="pos-cart-total-amount">{formatCurrency(totalCuenta)}</span>
+            </div>
+
+            {/* Tipo de pago */}
+            <div className="pos-pago-row">
+              <label className="pos-pago-label" htmlFor="tipo-pago-venta">
+                💳 Tipo de pago:
+              </label>
+              <select
+                id="tipo-pago-venta"
+                className="pos-pago-select"
+                value={tipoPago}
+                onChange={(e) => setTipoPago(e.target.value)}
+              >
+                <option value="efectivo">💵 Efectivo</option>
+                <option value="transferencia">📲 Transferencia</option>
+              </select>
             </div>
 
             <button

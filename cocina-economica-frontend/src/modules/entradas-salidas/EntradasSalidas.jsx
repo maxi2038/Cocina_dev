@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { formatCurrency, formatDateTime, getTodayStr } from '../../data/mockData'
 import MovimientoModal from './MovimientoModal'
+import EditarMovimientoModal from './EditarMovimientoModal'
 import './EntradasSalidas.css'
 
 const FILTROS = [
@@ -10,9 +11,10 @@ const FILTROS = [
 ]
 
 function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos }) {
-  const [filtro, setFiltro]       = useState('todos')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [busqueda, setBusqueda]   = useState('')
+  const [filtro, setFiltro]           = useState('todos')
+  const [modalOpen, setModalOpen]     = useState(false)
+  const [busqueda, setBusqueda]       = useState('')
+  const [editando, setEditando]       = useState(null)   // movimiento que se está editando
 
   const totalEntradas = movimientos.filter(m => m.tipo === 'entrada').reduce((s, m) => s + m.monto, 0)
   const totalSalidas  = movimientos.filter(m => m.tipo === 'salida').reduce((s, m) => s + m.monto, 0)
@@ -84,6 +86,17 @@ function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos 
       }
     }
     setMovimientos(prev => prev.filter(m => m.id !== id))
+  }
+
+  const handleEditar = (movimiento) => {
+    setEditando(movimiento)
+  }
+
+  const handleGuardarEdicion = (movimientoActualizado) => {
+    setMovimientos(prev =>
+      prev.map(m => m.id === movimientoActualizado.id ? movimientoActualizado : m)
+    )
+    setEditando(null)
   }
 
   return (
@@ -168,6 +181,7 @@ function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos 
               <tr>
                 <th>Concepto</th>
                 <th>Categoría</th>
+                <th>Pago</th>
                 <th>Fecha y hora</th>
                 <th className="text-right">Monto</th>
                 <th></th>
@@ -190,23 +204,44 @@ function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos 
                     </div>
                   </td>
                   <td className="text-muted es-cell-sm">{m.categoria}</td>
+                  <td className="es-cell-sm es-cell-pago">
+                    {m.tipoPago === 'transferencia'
+                      ? <span className="es-pago-badge es-pago-badge--transf">📲 Transferencia</span>
+                      : m.tipoPago === 'efectivo'
+                        ? <span className="es-pago-badge es-pago-badge--efect">💵 Efectivo</span>
+                        : <span className="text-muted">—</span>
+                    }
+                  </td>
                   <td className="text-muted es-cell-sm">{formatDateTime(m.fecha, m.hora)}</td>
                   <td className={`text-right font-medium ${m.tipo === 'entrada' ? 'text-success' : 'text-danger'}`}>
                     {m.tipo === 'entrada' ? '+' : '-'}{formatCurrency(m.monto)}
                   </td>
                   <td className="es-cell-action">
-                    <button
-                      className="es-delete-btn"
-                      onClick={() => handleEliminar(m.id)}
-                      title="Eliminar movimiento"
-                      aria-label={`Eliminar ${m.concepto}`}
-                    >
-                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <polyline points="3 6 5 6 21 6"/>
-                        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
-                        <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
-                      </svg>
-                    </button>
+                    <div className="es-actions">
+                      <button
+                        className="es-edit-btn"
+                        onClick={() => handleEditar(m)}
+                        title="Editar movimiento"
+                        aria-label={`Editar ${m.concepto}`}
+                      >
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/>
+                          <path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                      </button>
+                      <button
+                        className="es-delete-btn"
+                        onClick={() => handleEliminar(m.id)}
+                        title="Eliminar movimiento"
+                        aria-label={`Eliminar ${m.concepto}`}
+                      >
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                          <polyline points="3 6 5 6 21 6"/>
+                          <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+                          <path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+                        </svg>
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -223,6 +258,14 @@ function EntradasSalidas({ movimientos, setMovimientos, platillos, setPlatillos 
         <MovimientoModal
           onClose={() => setModalOpen(false)}
           onGuardar={handleAgregar}
+        />
+      )}
+
+      {editando && (
+        <EditarMovimientoModal
+          movimiento={editando}
+          onClose={() => setEditando(null)}
+          onGuardar={handleGuardarEdicion}
         />
       )}
     </div>
