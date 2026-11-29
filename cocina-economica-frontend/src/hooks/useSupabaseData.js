@@ -109,11 +109,12 @@ function mapSupabaseToApp(data, table) {
 
   if (table === 'movimientos') {
     return data.map(item => {
-      // hora, descripcion y descuentos se guardan en notas con prefijo "__meta__:{...} | texto"
+      // hora, descripcion, descuentos y tipoPago se guardan en notas con prefijo "__meta__:{...} | texto"
       let descuentos = []
       let hora = null
       let descripcion = item.descripcion || null
       let notas = item.notas || null
+      let tipoPago = null
       if (notas && notas.startsWith('__meta__:')) {
         try {
           const sepIdx = notas.indexOf(' | ')
@@ -123,6 +124,7 @@ function mapSupabaseToApp(data, table) {
           const meta = JSON.parse(jsonPart)
           descuentos  = meta.descuentos  || []
           hora        = meta.hora        || null
+          tipoPago    = meta.tipoPago    || null
           if (meta.descripcion) descripcion = meta.descripcion
           notas       = sepIdx !== -1 ? notas.slice(sepIdx + 3) : null
         } catch (_) { /* ignorar si falla el parse */ }
@@ -138,6 +140,7 @@ function mapSupabaseToApp(data, table) {
         notas,
         hora,
         descuentos,
+        tipoPago,
       }
     })
   }
@@ -176,7 +179,7 @@ function mapAppToSupabase(item, table) {
 
   // Para movimientos e inversiones
   if (table === 'movimientos') {
-    // Embedir hora, descripcion y descuentos en notas (no existen como columnas en el schema SQL estándar)
+    // Embedir hora, descripcion, descuentos y tipoPago en notas
     const meta = {
       hora: item.hora || new Date().toLocaleTimeString('en-GB', {
         timeZone: 'America/Mexico_City',
@@ -185,6 +188,7 @@ function mapAppToSupabase(item, table) {
       }),
       descripcion: item.descripcion || null,
       descuentos: item.descuentos && item.descuentos.length > 0 ? item.descuentos : [],
+      tipoPago: item.tipoPago || null,
     }
     const metaStr = `__meta__:${JSON.stringify(meta)}`
     const notasFinal = item.notas ? `${metaStr} | ${item.notas}` : metaStr
