@@ -75,14 +75,14 @@ export class PlatillosService {
     }
 
     // 2. Registrar el movimiento de entrada en caja
+    const metaStr = `__meta__:${JSON.stringify({ hora: getHoraMX(), descuentos: dto.descuentos || [] })}`;
     const nuevoMov = this.movimientoRepo.create({
       tipo: 'entrada',
       concepto: dto.concepto,
       categoria: dto.categoria || 'Ventas',
       monto: dto.monto,
       fecha: getTodayMX(),
-      hora: getHoraMX(),
-      notas: `Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
+      notas: `${metaStr} | Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
     });
     const movimientoGuardado = await this.movimientoRepo.save(nuevoMov);
 

@@ -40,12 +40,6 @@ export class Movimiento {
   @Column({ type: 'text', nullable: true })
   notas: string;
 
-  @Column({ type: 'varchar', length: 120, nullable: true })
-  descripcion: string;
-
-  @Column({ type: 'varchar', length: 8, nullable: true })
-  hora: string;
-
   @CreateDateColumn({ type: 'timestamp', name: 'created_at' })
   createdAt: Date;
 

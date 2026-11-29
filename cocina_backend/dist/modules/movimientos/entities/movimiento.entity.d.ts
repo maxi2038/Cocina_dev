@@ -8,8 +8,6 @@ export declare class Movimiento {
     fecha: string;
     comprobante_url: string;
     notas: string;
-    descripcion: string;
-    hora: string;
     createdAt: Date;
     updatedAt: Date;
 }

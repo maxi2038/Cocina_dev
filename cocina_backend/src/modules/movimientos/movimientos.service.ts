@@ -17,14 +17,17 @@ export class MovimientosService {
     notas?: string | null,
     tipoPago?: string | null,
     descuentos?: any[],
+    descripcion?: string | null,
+    hora?: string | null,
   ): string | null {
-    const hasMeta = Boolean(tipoPago) || (Array.isArray(descuentos) && descuentos.length > 0);
-    if (!hasMeta) return notas || null;
+    const meta: Record<string, any> = {};
+    if (hora) meta.hora = hora;
+    if (descripcion) meta.descripcion = descripcion;
+    if (tipoPago) meta.tipoPago = tipoPago;
+    if (Array.isArray(descuentos) && descuentos.length > 0) meta.descuentos = descuentos;
 
-    const meta = {
-      ...(tipoPago ? { tipoPago } : {}),
-      ...(Array.isArray(descuentos) && descuentos.length > 0 ? { descuentos } : {}),
-    };
+    if (Object.keys(meta).length === 0) return notas || null;
+
     const metaStr = `__meta__:${JSON.stringify(meta)}`;
     return notas ? `${metaStr} | ${notas}` : metaStr;
   }
@@ -32,6 +35,8 @@ export class MovimientosService {
   private formatMovimiento(mov: Movimiento): any {
     let tipoPago: string | null = null;
     let descuentos: any[] = [];
+    let descripcion: string | null = null;
+    let hora: string | null = null;
     let notas = mov.notas || null;
 
     if (notas && notas.startsWith('__meta__:')) {
@@ -44,6 +49,8 @@ export class MovimientosService {
         const meta = JSON.parse(jsonPart);
         tipoPago = meta.tipoPago || null;
         descuentos = meta.descuentos || [];
+        descripcion = meta.descripcion || null;
+        hora = meta.hora || null;
         notas = sepIdx !== -1 ? notas.slice(sepIdx + 3) : null;
       } catch (_) {
         /* ignorar si falla el parse */
@@ -56,6 +63,8 @@ export class MovimientosService {
       notas,
       tipoPago,
       descuentos,
+      descripcion,
+      hora,
     };
   }
 
@@ -83,12 +92,14 @@ export class MovimientosService {
   }
 
   async create(dto: CreateMovimientoDto): Promise<any> {
-    const { tipoPago, descuentos, notas, ...rest } = dto;
+    const { tipoPago, descuentos, notas, descripcion, hora, ...rest } = dto;
+    const finalHora = hora || getHoraMX();
     const nuevo = this.movimientoRepo.create({
       ...rest,
       fecha: dto.fecha || getTodayMX(),
-      hora: dto.hora || getHoraMX(),
-      notas: this.serializeNotas(notas, tipoPago, descuentos) ?? undefined,
+      notas:
+        this.serializeNotas(notas, tipoPago, descuentos, descripcion, finalHora) ??
+        undefined,
     });
     const saved = await this.movimientoRepo.save(nuevo);
     return this.formatMovimiento(saved);
@@ -101,14 +112,23 @@ export class MovimientosService {
     }
 
     const formattedExisting = this.formatMovimiento(existing);
-    const { tipoPago, descuentos, notas, ...rest } = dto;
+    const { tipoPago, descuentos, notas, descripcion, hora, ...rest } = dto;
 
     const finalTipoPago = tipoPago !== undefined ? tipoPago : formattedExisting.tipoPago;
     const finalDescuentos = descuentos !== undefined ? descuentos : formattedExisting.descuentos;
     const finalNotas = notas !== undefined ? notas : formattedExisting.notas;
+    const finalDescripcion =
+      descripcion !== undefined ? (descripcion || null) : formattedExisting.descripcion;
+    const finalHora = hora !== undefined ? hora : formattedExisting.hora;
 
     Object.assign(existing, rest);
-    existing.notas = this.serializeNotas(finalNotas, finalTipoPago, finalDescuentos) as any;
+    existing.notas = this.serializeNotas(
+      finalNotas,
+      finalTipoPago,
+      finalDescuentos,
+      finalDescripcion,
+      finalHora,
+    ) as any;
 
     const updated = await this.movimientoRepo.save(existing);
     return this.formatMovimiento(updated);

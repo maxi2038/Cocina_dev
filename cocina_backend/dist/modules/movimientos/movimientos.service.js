@@ -22,20 +22,26 @@ let MovimientosService = class MovimientosService {
     constructor(movimientoRepo) {
         this.movimientoRepo = movimientoRepo;
     }
-    serializeNotas(notas, tipoPago, descuentos) {
-        const hasMeta = Boolean(tipoPago) || (Array.isArray(descuentos) && descuentos.length > 0);
-        if (!hasMeta)
+    serializeNotas(notas, tipoPago, descuentos, descripcion, hora) {
+        const meta = {};
+        if (hora)
+            meta.hora = hora;
+        if (descripcion)
+            meta.descripcion = descripcion;
+        if (tipoPago)
+            meta.tipoPago = tipoPago;
+        if (Array.isArray(descuentos) && descuentos.length > 0)
+            meta.descuentos = descuentos;
+        if (Object.keys(meta).length === 0)
             return notas || null;
-        const meta = {
-            ...(tipoPago ? { tipoPago } : {}),
-            ...(Array.isArray(descuentos) && descuentos.length > 0 ? { descuentos } : {}),
-        };
         const metaStr = `__meta__:${JSON.stringify(meta)}`;
         return notas ? `${metaStr} | ${notas}` : metaStr;
     }
     formatMovimiento(mov) {
         let tipoPago = null;
         let descuentos = [];
+        let descripcion = null;
+        let hora = null;
         let notas = mov.notas || null;
         if (notas && notas.startsWith('__meta__:')) {
             try {
@@ -46,6 +52,8 @@ let MovimientosService = class MovimientosService {
                 const meta = JSON.parse(jsonPart);
                 tipoPago = meta.tipoPago || null;
                 descuentos = meta.descuentos || [];
+                descripcion = meta.descripcion || null;
+                hora = meta.hora || null;
                 notas = sepIdx !== -1 ? notas.slice(sepIdx + 3) : null;
             }
             catch (_) {
@@ -57,6 +65,8 @@ let MovimientosService = class MovimientosService {
             notas,
             tipoPago,
             descuentos,
+            descripcion,
+            hora,
         };
     }
     async findAll(tipo, fecha) {
@@ -78,12 +88,13 @@ let MovimientosService = class MovimientosService {
         return this.formatMovimiento(mov);
     }
     async create(dto) {
-        const { tipoPago, descuentos, notas, ...rest } = dto;
+        const { tipoPago, descuentos, notas, descripcion, hora, ...rest } = dto;
+        const finalHora = hora || (0, date_helper_1.getHoraMX)();
         const nuevo = this.movimientoRepo.create({
             ...rest,
             fecha: dto.fecha || (0, date_helper_1.getTodayMX)(),
-            hora: dto.hora || (0, date_helper_1.getHoraMX)(),
-            notas: this.serializeNotas(notas, tipoPago, descuentos) ?? undefined,
+            notas: this.serializeNotas(notas, tipoPago, descuentos, descripcion, finalHora) ??
+                undefined,
         });
         const saved = await this.movimientoRepo.save(nuevo);
         return this.formatMovimiento(saved);
@@ -94,12 +105,14 @@ let MovimientosService = class MovimientosService {
             throw new common_1.NotFoundException(`Movimiento con ID ${id} no encontrado`);
         }
         const formattedExisting = this.formatMovimiento(existing);
-        const { tipoPago, descuentos, notas, ...rest } = dto;
+        const { tipoPago, descuentos, notas, descripcion, hora, ...rest } = dto;
         const finalTipoPago = tipoPago !== undefined ? tipoPago : formattedExisting.tipoPago;
         const finalDescuentos = descuentos !== undefined ? descuentos : formattedExisting.descuentos;
         const finalNotas = notas !== undefined ? notas : formattedExisting.notas;
+        const finalDescripcion = descripcion !== undefined ? (descripcion || null) : formattedExisting.descripcion;
+        const finalHora = hora !== undefined ? hora : formattedExisting.hora;
         Object.assign(existing, rest);
-        existing.notas = this.serializeNotas(finalNotas, finalTipoPago, finalDescuentos);
+        existing.notas = this.serializeNotas(finalNotas, finalTipoPago, finalDescuentos, finalDescripcion, finalHora);
         const updated = await this.movimientoRepo.save(existing);
         return this.formatMovimiento(updated);
     }

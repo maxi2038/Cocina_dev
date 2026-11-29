@@ -72,14 +72,14 @@ let PlatillosService = class PlatillosService {
                 await this.platilloRepo.save(platillo);
             }
         }
+        const metaStr = `__meta__:${JSON.stringify({ hora: (0, date_helper_1.getHoraMX)(), descuentos: dto.descuentos || [] })}`;
         const nuevoMov = this.movimientoRepo.create({
             tipo: 'entrada',
             concepto: dto.concepto,
             categoria: dto.categoria || 'Ventas',
             monto: dto.monto,
             fecha: (0, date_helper_1.getTodayMX)(),
-            hora: (0, date_helper_1.getHoraMX)(),
-            notas: `Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
+            notas: `${metaStr} | Venta registrada desde módulo de comidas (${dto.tipoVenta})`,
         });
         const movimientoGuardado = await this.movimientoRepo.save(nuevoMov);
         return {
