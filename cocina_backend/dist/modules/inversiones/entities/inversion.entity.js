@@ -39,10 +39,6 @@ __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp', name: 'created_at' }),
     __metadata("design:type", Date)
 ], Inversion.prototype, "createdAt", void 0);
-__decorate([
-    (0, typeorm_1.UpdateDateColumn)({ type: 'timestamp', name: 'updated_at' }),
-    __metadata("design:type", Date)
-], Inversion.prototype, "updatedAt", void 0);
 exports.Inversion = Inversion = __decorate([
     (0, typeorm_1.Entity)('inversiones')
 ], Inversion);

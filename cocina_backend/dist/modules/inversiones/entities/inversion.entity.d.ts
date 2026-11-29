@@ -5,5 +5,4 @@ export declare class Inversion {
     monto: number;
     fecha: string;
     createdAt: Date;
-    updatedAt: Date;
 }

@@ -51,10 +51,6 @@ __decorate([
     (0, typeorm_1.CreateDateColumn)({ type: 'timestamp', name: 'created_at' }),
     __metadata("design:type", Date)
 ], Movimiento.prototype, "createdAt", void 0);
-__decorate([
-    (0, typeorm_1.UpdateDateColumn)({ type: 'timestamp', name: 'updated_at' }),
-    __metadata("design:type", Date)
-], Movimiento.prototype, "updatedAt", void 0);
 exports.Movimiento = Movimiento = __decorate([
     (0, typeorm_1.Entity)('movimientos')
 ], Movimiento);

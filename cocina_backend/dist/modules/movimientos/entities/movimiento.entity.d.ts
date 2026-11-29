@@ -8,5 +8,4 @@ export declare class Movimiento {
     fecha: string;
     notas: string;
     createdAt: Date;
-    updatedAt: Date;
 }
