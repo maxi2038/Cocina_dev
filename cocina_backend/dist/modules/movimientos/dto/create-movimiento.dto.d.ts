@@ -8,4 +8,6 @@ export declare class CreateMovimientoDto {
     notas?: string;
     descripcion?: string;
     hora?: string;
+    tipoPago?: string;
+    descuentos?: any[];
 }

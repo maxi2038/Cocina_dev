@@ -53,4 +53,14 @@ __decorate([
     (0, class_validator_1.IsOptional)(),
     __metadata("design:type", String)
 ], CreateMovimientoDto.prototype, "hora", void 0);
+__decorate([
+    (0, class_validator_1.IsString)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", String)
+], CreateMovimientoDto.prototype, "tipoPago", void 0);
+__decorate([
+    (0, class_validator_1.IsArray)(),
+    (0, class_validator_1.IsOptional)(),
+    __metadata("design:type", Array)
+], CreateMovimientoDto.prototype, "descuentos", void 0);
 //# sourceMappingURL=create-movimiento.dto.js.map

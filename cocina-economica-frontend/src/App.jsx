@@ -8,17 +8,18 @@ import Inventario from './modules/inventario/Inventario'
 import Inversion from './modules/inversion/Inversion'
 import Empleados from './modules/empleados/Empleados'
 import Login from './modules/login/Login'
-import { useSupabaseData } from './hooks/useSupabaseData'
+import { useApiData } from './hooks/useApiData'
 import { useAuth } from './context/AuthContext'
 
 function App() {
   const { empleado, loading } = useAuth()
   const [activeModule, setActiveModule] = useState('resumen')
 
-  const [movimientos, setMovimientos] = useSupabaseData('movimientos', [])
-  const [platillos,   setPlatillos]   = useSupabaseData('platillos',   [])
-  const [inventario,  setInventario]  = useSupabaseData('inventario',  [])
-  const [inversiones, setInversiones] = useSupabaseData('inversiones', [])
+  const isAuth = Boolean(empleado)
+  const [movimientos, setMovimientos] = useApiData('movimientos', [], isAuth)
+  const [platillos,   setPlatillos]   = useApiData('platillos',   [], isAuth)
+  const [inventario,  setInventario]  = useApiData('inventario',  [], isAuth)
+  const [inversiones, setInversiones] = useApiData('inversiones', [], isAuth)
 
   const handleVenta = (nuevoMovimiento) => {
     // Capturar hora de México al momento de registrar la venta

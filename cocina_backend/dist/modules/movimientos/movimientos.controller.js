@@ -16,6 +16,7 @@ exports.MovimientosController = void 0;
 const common_1 = require("@nestjs/common");
 const movimientos_service_1 = require("./movimientos.service");
 const create_movimiento_dto_1 = require("./dto/create-movimiento.dto");
+const update_movimiento_dto_1 = require("./dto/update-movimiento.dto");
 let MovimientosController = class MovimientosController {
     constructor(movimientosService) {
         this.movimientosService = movimientosService;
@@ -31,6 +32,12 @@ let MovimientosController = class MovimientosController {
     }
     create(dto) {
         return this.movimientosService.create(dto);
+    }
+    update(id, dto) {
+        return this.movimientosService.update(id, dto);
+    }
+    partialUpdate(id, dto) {
+        return this.movimientosService.update(id, dto);
     }
     remove(id) {
         return this.movimientosService.remove(id);
@@ -65,6 +72,22 @@ __decorate([
     __metadata("design:paramtypes", [create_movimiento_dto_1.CreateMovimientoDto]),
     __metadata("design:returntype", void 0)
 ], MovimientosController.prototype, "create", null);
+__decorate([
+    (0, common_1.Put)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, update_movimiento_dto_1.UpdateMovimientoDto]),
+    __metadata("design:returntype", void 0)
+], MovimientosController.prototype, "update", null);
+__decorate([
+    (0, common_1.Patch)(':id'),
+    __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),
+    __param(1, (0, common_1.Body)()),
+    __metadata("design:type", Function),
+    __metadata("design:paramtypes", [Number, update_movimiento_dto_1.UpdateMovimientoDto]),
+    __metadata("design:returntype", void 0)
+], MovimientosController.prototype, "partialUpdate", null);
 __decorate([
     (0, common_1.Delete)(':id'),
     __param(0, (0, common_1.Param)('id', common_1.ParseIntPipe)),

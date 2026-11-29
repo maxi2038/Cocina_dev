@@ -1,4 +1,4 @@
-import { IsIn, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
+import { IsArray, IsIn, IsNotEmpty, IsNumber, IsOptional, IsPositive, IsString } from 'class-validator';
 import { TipoMovimiento } from '../entities/movimiento.entity';
 
 export class CreateMovimientoDto {
@@ -32,4 +32,12 @@ export class CreateMovimientoDto {
   @IsString()
   @IsOptional()
   hora?: string;
+
+  @IsString()
+  @IsOptional()
+  tipoPago?: string;
+
+  @IsArray()
+  @IsOptional()
+  descuentos?: any[];
 }
